@@ -77,7 +77,24 @@ html,body{margin:0;background:var(--navy);color:#fff;font:16px/1.55 Outfit,syste
 #site h1 span{color:var(--gold)}
 #site p.lede{font-size:clamp(17px,2vw,20px);max-width:60ch;color:#C9D4E3;margin:0 0 28px}
 .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:2px;background:var(--gold);border:2px solid var(--gold);margin:0 0 28px}
-.facts div{background:var(--navy2);padding:16px 18px}
+.facts>*{background:var(--navy2);padding:16px 18px;position:relative;display:block;text-align:left;border:0;margin:0;font:inherit;color:inherit;text-decoration:none;cursor:pointer;transition:background .15s}
+.facts>*:hover{background:#1B3354}.facts>*:focus-visible{outline:3px solid var(--paper);outline-offset:-5px}
+.facts .go{position:absolute;top:14px;right:16px;font:600 12px Outfit,sans-serif;font-style:normal;color:var(--gold);opacity:.75;transition:opacity .15s}.facts>*:hover .go{opacity:1}
+#teamsDlg{border:2px solid var(--gold);background:var(--navy);color:var(--paper);padding:0;width:min(760px,calc(100vw - 24px));max-height:calc(100vh - 24px)}
+#teamsDlg::backdrop{background:rgba(6,14,26,.75)}
+#teamsDlg .hd{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:18px 20px 6px}
+#teamsDlg h2{margin:0;font:900 34px/1 'Big Shoulders Display',sans-serif;color:var(--paper)}
+#teamsDlg .x{background:none;border:2px solid var(--paper);color:var(--paper);font:700 14px Outfit,sans-serif;min-width:44px;min-height:44px;cursor:pointer}
+#teamsDlg .x:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+#teamsDlg .sub{margin:0;padding:0 20px 14px;color:#9FB0C8;font-size:14px}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;padding:0 20px 20px}
+.tcard{background:var(--navy2);border:2px solid #3A5A80;padding:12px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;min-height:150px;justify-content:center}
+.tcard.on{border-color:var(--gold)}
+.tcard img,.tcard .ini{width:72px;height:72px;object-fit:contain;display:block}
+.tcard .ini{display:grid;place-items:center;background:var(--red);color:var(--paper);font:900 28px 'Big Shoulders Display',sans-serif}
+.tcard .nm{font:700 15px/1.2 Outfit,sans-serif;color:var(--paper)}.tcard .ps{font-size:12px;color:#9FB0C8;line-height:1.3}
+.tcard.open{border-style:dashed;color:#7F93AE}.tcard.open .num{font:900 30px 'Big Shoulders Display',sans-serif;color:#3A5A80}
+.tcard.open a{color:var(--gold);font-size:13px;font-weight:600}
 .facts b{display:block;font:800 30px/1 'Big Shoulders Display',sans-serif;color:var(--paper)}
 .facts small{font-size:14px;color:#9FB0C8}
 .cta{display:flex;flex-wrap:wrap;gap:12px}
@@ -95,11 +112,15 @@ html,body{margin:0;background:var(--navy);color:#fff;font:16px/1.55 Outfit,syste
     <h1>Augustine Championship <span>5.0</span></h1>
     <p class="lede">Play with passion. Give with purpose. Sixteen youth teams from parishes across Delhi, one day of 6-a-side football, and every rupee the tournament raises goes to charity.</p>
     <div class="facts">
-      <div><b>24 Jan 2027</b><small>Kick-off 9:00 am</small></div>
-      <div><b>ClayGrounds</b><small>By Plaza, Naraina Vihar · <a href="https://maps.app.goo.gl/HwXiox1c5et4ou7x6" style="color:var(--gold)">Open in Maps</a></small></div>
-      <div><b>16 teams</b><small>4 groups · knockouts</small></div>
-      <div><b>₹3,500</b><small>per team · ₹1,000 to register</small></div>
+      <a href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=Augustine%20Championship%205.0&amp;dates=20270124T090000/20270124T180000&amp;ctz=Asia/Kolkata&amp;location=ClayGrounds%2C%20By%20Plaza%2C%20Naraina%20Vihar%2C%20New%20Delhi&amp;details=6-a-side%20youth%20football%20by%20DSYM%20Karol%20Bagh.%20Kick-off%209%3A00%20am.%20Proceeds%20go%20to%20charity." target="_blank" rel="noopener" aria-label="24 Jan 2027, kick-off 9:00 am. Add to Google Calendar"><b>24 Jan 2027</b><small>Kick-off 9:00 am</small><i class="go" aria-hidden="true">+ Calendar</i></a>
+      <a href="https://maps.app.goo.gl/HwXiox1c5et4ou7x6" target="_blank" rel="noopener" aria-label="ClayGrounds, By Plaza, Naraina Vihar. Open in Google Maps"><b>ClayGrounds</b><small>By Plaza, Naraina Vihar</small><i class="go" aria-hidden="true">Maps ↗</i></a>
+      <button type="button" id="teamsBtn" aria-haspopup="dialog"><b>16 teams</b><small>4 groups · knockouts</small><i class="go" aria-hidden="true">See teams</i></button>
     </div>
+    <dialog id="teamsDlg" aria-labelledby="teamsH">
+      <div class="hd"><h2 id="teamsH">The 16 teams</h2><button type="button" class="x" id="teamsX" aria-label="Close">✕</button></div>
+      <p class="sub" id="teamsSub"></p>
+      <div class="tgrid" id="teamsGrid"></div>
+    </dialog>
     <div class="cta">
       <a class="p" href="register.html">Register your team</a>
       <a href="https://wa.me/918078795729?text=Hi%20Shaun%2C%20I%27d%20like%20to%20support%20Augustine%20Championship%205.0">Sponsor or donate · +91 80787 95729</a>
@@ -496,6 +517,21 @@ ms.forEach(m=>{const b=m.querySelector('.cacbtn'),p=m.querySelector('.cacpop');
 b.addEventListener('click',e=>{e.stopPropagation();close(m);const o=p.hidden;p.hidden=!o;b.setAttribute('aria-expanded',String(o));if(o)p.querySelector('a').focus();});
 p.addEventListener('click',e=>{e.stopPropagation();if(e.target.closest('a')){p.hidden=true;b.setAttribute('aria-expanded','false');}});});
 document.addEventListener('click',()=>close());document.addEventListener('keydown',e=>{if(e.key==='Escape'){const o=ms.find(m=>!m.querySelector('.cacpop').hidden);close();if(o)o.querySelector('.cacbtn').focus();}});})();
+</script>
+<script src="teams.js"></script>
+<script>
+(()=>{const dlg=document.getElementById('teamsDlg'),btn=document.getElementById('teamsBtn');if(!dlg||!btn)return;
+const T=(window.AC_TEAMS||[]).slice(0,16),CAP=16,esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const ini=n=>String(n||'?').split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase();
+function render(){const n=T.length,left=CAP-n;
+ document.getElementById('teamsSub').textContent=n===0?'Registration is open. No teams yet: be the first.':n>=CAP?'All 16 places are taken.':`${n} of 16 registered · ${left} ${left===1?'place':'places'} left`;
+ document.getElementById('teamsGrid').innerHTML=Array.from({length:CAP},(_,i)=>{const t=T[i];
+  if(!t)return `<div class="tcard open"><span class="num">${i+1}</span><span>Open place</span>${i===n?'<a href="register.html">Register your team</a>':''}</div>`;
+  const pic=t.logo?`<img src="${esc(t.logo)}" alt="" loading="lazy" onerror="this.outerHTML='<span class=ini>${esc(ini(t.name)).replace(/'/g,'')}</span>'">`:`<span class="ini">${esc(ini(t.name))}</span>`;
+  return `<div class="tcard on">${pic}<span class="nm">${esc(t.name)}</span>${t.parish?`<span class="ps">${esc(t.parish)}</span>`:''}</div>`;}).join('');}
+btn.addEventListener('click',()=>{render();dlg.showModal();});
+document.getElementById('teamsX').addEventListener('click',()=>dlg.close());
+dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close();});})();
 </script>
 </body>
 </html>
