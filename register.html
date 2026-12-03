@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Register · AC 5.0</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly, clear, match-day; a church youth tournament asking teams to sign up.
+   IDEA: a screen-printed entry ticket: the same paper, inks and slight misregistration as the story intro.
+   PICTURE: the 16 places as printed tiles that fill as teams register; the form itself is the working picture.
+   COLOUR+TYPE: cream paper #F2E8D2, navy #0B192C, crimson #E31837, gold #F5C542; Big Shoulders Display + Outfit.
+   LAYOUT: logo bar, title + slot strip, one calm form column, payment as a ticket stub, then confirmation. */
+:root{color-scheme:light;--paper:#F2E8D2;--paper2:#E9DCC0;--navy:#0B192C;--navy2:#132640;--red:#E31837;--gold:#F5C542;--muted:#5A6B82;--ok:#1E6B4E}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--paper);color:var(--navy);font:16px/1.55 Outfit,system-ui,sans-serif;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+h1,h2,.disp{font-family:'Big Shoulders Display',Impact,sans-serif;font-weight:900;line-height:1.02;text-wrap:balance;margin:0}
+a{color:inherit}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--navy);display:flex;align-items:center;gap:12px;padding:10px max(16px,4vw)}
+.top a.lk{display:block;transition:transform .15s}.top a.lk:hover{transform:scale(1.06)}
+.top img{height:48px;width:auto;display:block}
+.top .back{margin-left:auto;color:var(--paper);font-weight:600;font-size:15px;text-decoration:none;min-height:44px;display:flex;align-items:center;padding:0 6px}
+.top a:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.chip{white-space:nowrap;font:800 14px/1 'Big Shoulders Display',sans-serif;color:var(--navy);background:var(--paper);padding:8px 10px}
+</style>
+<header class="top">
+  <a class="lk" href="https://www.instagram.com/dsym_karol_bagh/" target="_blank" rel="noopener"><img src="logos/ac-web.png" alt="Augustine Championship 5.0 on Instagram" data-chip="AC 5.0"></a>
+  <a class="lk" href="https://www.instagram.com/dsym_karol_bagh/" target="_blank" rel="noopener"><img src="logos/dsym-web.png" alt="DSYM Karol Bagh on Instagram" data-chip="DSYM"></a>
+  <a class="back" href="story-intro.html">← Back to AC 5.0</a>
+</header>
+
+<style>
+.hero{padding:clamp(28px,5vw,56px) max(16px,4vw) 20px;max-width:880px;margin:0 auto}
+.hero h1{font-size:clamp(48px,9vw,96px);color:var(--navy);text-shadow:3px -2px 0 var(--red)}
+.hero p{font-size:18px;max-width:60ch;margin:12px 0 0}
+.slots{margin-top:26px;background:var(--navy);color:var(--paper);padding:18px 18px 16px}
+.slots .row{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:5px}
+.slot{aspect-ratio:3/4;background:transparent;border:2px solid #3A5A80;position:relative}
+.slot.on{background:var(--red);border-color:var(--red);box-shadow:2px -1px 0 var(--gold)}
+.slot.on::after{content:"";position:absolute;left:50%;top:50%;width:40%;aspect-ratio:1;margin:-20% 0 0 -20%;border-radius:50%;background:var(--paper)}
+.slots .lab{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 16px;margin-top:12px;align-items:baseline}
+.slots b{font:900 34px/1 'Big Shoulders Display',sans-serif;color:var(--gold)}
+.slots small{color:#9FB0C8;font-size:13px}
+@media(max-width:600px){.slots .row{grid-template-columns:repeat(8,minmax(0,1fr))}}
+.closed{display:none;margin-top:16px;background:var(--red);color:var(--paper);padding:14px 16px;font-weight:600}
+body.full .closed{display:block}
+</style>
+<section class="hero">
+  <h1 id="title">Register your team</h1>
+  <p id="lede">Sixteen places, first come, first served. Pay the ₹1,000 advance to hold your place; the ₹2,500 balance is paid at the desk on match day.</p>
+  <div class="slots" aria-live="polite">
+    <div class="row" id="slots" aria-hidden="true"></div>
+    <div class="lab"><span><b id="taken">11</b> <span>of 16 places taken</span></span><small id="left">5 left</small></div>
+  </div>
+  <div class="closed" role="status">Registration closed: all 16 places are taken. Join the waitlist below; if a team drops out, the next team in line is invited.</div>
+</section>
+
+<style>
+main{max-width:880px;margin:0 auto;padding:0 max(16px,4vw) 64px}
+form{display:grid;gap:22px}
+fieldset{border:0;margin:0;padding:22px clamp(16px,3vw,28px);background:#FBF6EA;border:2px solid var(--navy);box-shadow:4px 4px 0 var(--navy)}
+legend{float:left;width:100%;padding:0;margin:0 0 14px;font:900 30px/1 'Big Shoulders Display',sans-serif}
+legend+*{clear:both}
+.f{display:grid;gap:6px;margin-bottom:16px;align-content:start}
+.f:last-child{margin-bottom:0}
+label{font-weight:600;font-size:15px}
+.hintx{font-size:13px;color:var(--muted)}
+input[type=text],input[type=email],input[type=tel]{font:16px Outfit,sans-serif;padding:12px 14px;min-height:48px;border:2px solid var(--navy);background:#fff;color:var(--navy);width:100%}
+input:focus-visible,button:focus-visible,.drop:focus-within{outline:3px solid var(--gold);outline-offset:2px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:0 16px}
+.err{color:var(--red);font-size:13px;font-weight:600;min-height:0}
+.f.bad input{border-color:var(--red)}
+.colors{display:flex;gap:18px;flex-wrap:wrap}
+.colors label{display:flex;align-items:center;gap:10px;font-weight:500}
+input[type=color]{width:56px;height:44px;border:2px solid var(--navy);padding:2px;background:#fff}
+.drop{border:2px dashed var(--navy);background:#fff;padding:16px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;position:relative;min-height:84px}
+.drop input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer}
+.drop .t{font-weight:600}
+.drop.has{border-style:solid;border-color:var(--ok)}
+.thumb{width:72px;height:72px;object-fit:cover;border:2px solid var(--navy);background:var(--paper)}
+</style>
+<main>
+<form id="form" novalidate>
+  <fieldset>
+    <legend>Your team</legend>
+    <div class="two">
+      <div class="f"><label for="team">Team name</label><input id="team" type="text" autocomplete="off" maxlength="40" required><span class="hintx">Two teams from one parish? Use names like "Karol Bagh A" and "Karol Bagh B".</span><span class="err"></span></div>
+      <div class="f"><label for="parish">Parish</label><input id="parish" type="text" autocomplete="off" maxlength="60" required placeholder="e.g. St. Augustine's, Karol Bagh"><span class="err"></span></div>
+    </div>
+    <div class="f"><span class="lab2" style="font-weight:600;font-size:15px">Team colours</span>
+      <div class="colors"><label><input type="color" id="c1" value="#E31837"> Primary</label><label><input type="color" id="c2" value="#0B192C"> Secondary</label></div>
+    </div>
+    <div class="f" id="logoF"><label for="logo">Team logo</label>
+      <div class="drop" id="logoDrop"><input id="logo" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml"><img class="thumb" id="logoThumb" alt="" hidden><span><span class="t" id="logoT">Choose or drop your logo</span><br><span class="hintx">PNG, JPG, WebP or SVG, up to 2 MB. You'll crop it to a square.</span></span></div>
+      <span class="err"></span></div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Team contact</legend>
+    <div class="f"><label for="rep">Representative's full name</label><input id="rep" type="text" autocomplete="name" maxlength="60" required><span class="err"></span></div>
+    <div class="two">
+      <div class="f"><label for="wa">WhatsApp number</label><input id="wa" type="tel" autocomplete="tel" inputmode="tel" placeholder="98765 43210" required><span class="hintx">Your Team Manager login is sent here.</span><span class="err"></span></div>
+      <div class="f"><label for="em">Email</label><input id="em" type="email" autocomplete="email" required><span class="err"></span></div>
+    </div>
+  </fieldset>
+
+  <style>
+  .stub{display:grid;grid-template-columns:minmax(0,1fr) auto;background:var(--navy);color:var(--paper);margin-bottom:18px}
+  .stub .l{padding:18px 20px}
+  .stub .r{padding:18px 22px;border-left:3px dashed var(--paper);display:grid;place-items:center;text-align:center;background:var(--red)}
+  .stub .amt{font:900 44px/1 'Big Shoulders Display',sans-serif;color:var(--gold)}
+  .stub .r .amt{color:var(--paper)}
+  .stub small{display:block;font-size:13px;color:#C9D4E3}
+  .stub .r small{color:var(--paper)}
+  .pay{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:start}
+  .qr{width:168px;aspect-ratio:1;border:2px dashed var(--navy);display:grid;place-items:center;text-align:center;font-size:13px;color:var(--muted);background:#fff;padding:12px}
+  .qr img{width:100%;height:100%;object-fit:contain}
+  .steps{margin:0;padding-left:20px}
+  .steps li{margin-bottom:6px}
+  .upi{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
+  .upi code{font:600 16px Outfit,sans-serif;background:#fff;border:2px solid var(--navy);padding:8px 10px}
+  .btn2{font:600 14px Outfit,sans-serif;min-height:44px;padding:0 14px;border:2px solid var(--navy);background:var(--paper);color:var(--navy);cursor:pointer}
+  @media(max-width:560px){.pay{grid-template-columns:1fr}.qr{width:100%;max-width:240px}.stub{grid-template-columns:1fr}.stub .r{border-left:0;border-top:3px dashed var(--paper)}}
+  </style>
+  <fieldset id="payF">
+    <legend>Advance payment</legend>
+    <div class="stub">
+      <div class="l"><small>Entry fee per team</small><span class="amt">₹3,500</span><small>₹1,000 now to register · ₹2,500 at the desk on 24 Jan 2027</small></div>
+      <div class="r"><div><small>Pay now</small><span class="amt">₹1,000</span></div></div>
+    </div>
+    <div class="pay">
+      <div class="qr" id="qr">UPI QR code goes here before launch</div>
+      <div>
+        <ol class="steps">
+          <li>Open GPay, PhonePe or any UPI app and scan the code, or pay to the UPI ID below.</li>
+          <li>Pay exactly <b>₹1,000</b> and add your team name in the note.</li>
+          <li>Take a screenshot of the success screen and upload it here.</li>
+        </ol>
+        <div class="upi"><code id="upiId">UPI ID added before launch</code><button type="button" class="btn2" id="copyUpi">Copy</button></div>
+      </div>
+    </div>
+    <div class="two" style="margin-top:18px">
+      <div class="f" id="shotF"><label for="shot">Payment screenshot</label>
+        <div class="drop" id="shotDrop"><input id="shot" type="file" accept="image/*"><img class="thumb" id="shotThumb" alt="" hidden><span><span class="t" id="shotT">Upload screenshot</span><br><span class="hintx">Image, up to 5 MB.</span></span></div><span class="err"></span></div>
+      <div class="f"><label for="utr">UPI transaction ID</label><input id="utr" type="text" inputmode="numeric" maxlength="22" placeholder="12-digit UTR / reference" required><span class="hintx">Shown on the payment success screen.</span><span class="err"></span></div>
+    </div>
+  </fieldset>
+
+  <style>
+  .rules{margin:0 0 16px;padding-left:20px}
+  .rules li{margin-bottom:6px}
+  .check{display:flex;gap:12px;align-items:flex-start;font-weight:500}
+  .check input{width:22px;height:22px;margin-top:2px;accent-color:var(--red);flex:none}
+  .submit{font:900 26px/1 'Big Shoulders Display',sans-serif;letter-spacing:.01em;background:var(--red);color:var(--paper);border:0;min-height:60px;padding:0 28px;cursor:pointer;box-shadow:4px 4px 0 var(--navy);width:100%}
+  .submit:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--navy)}
+  .proto{font-size:13px;color:var(--muted);margin-top:10px}
+  </style>
+  <fieldset>
+    <legend id="lastLeg">Check and submit</legend>
+    <ul class="rules">
+      <li>6-a-side. Squad of up to 8 players, at most 2 from outside your parish.</li>
+      <li>After approval you'll get a Team Manager login to add players, their Christian proof (baptism certificate or parish ID) and the declaration letter signed by your parish priest and captain.</li>
+      <li>Your place is confirmed once the organisers verify the ₹1,000 payment.</li>
+    </ul>
+    <div class="f"><label class="check"><input type="checkbox" id="ok" required> I agree that DSYM Karol Bagh may store our team's details and documents to run the tournament.</label><span class="err"></span></div>
+    <button class="submit" type="submit" id="go">Register team</button>
+    <p class="proto">Prototype page: nothing is sent yet. The live site saves this to the database and the team's Google Drive folder.</p>
+  </fieldset>
+</form>
+
+<style>
+.done{display:none;background:var(--navy);color:var(--paper);padding:clamp(22px,4vw,40px);box-shadow:6px 6px 0 var(--red)}
+.done h2{font-size:clamp(40px,7vw,64px);color:var(--paper)}
+.done .ticket{display:flex;gap:16px;align-items:center;margin:18px 0;flex-wrap:wrap}
+.done .ticket img{width:88px;height:88px;object-fit:cover;border:3px solid var(--paper);background:var(--paper)}
+.done .no{font:900 56px/1 'Big Shoulders Display',sans-serif;color:var(--gold)}
+.done ol{padding-left:20px;margin:0 0 18px}
+.done ol li{margin-bottom:8px}
+.done a.wa{display:inline-flex;align-items:center;min-height:48px;padding:0 20px;background:var(--gold);color:var(--navy);font-weight:700;text-decoration:none}
+body.sent form{display:none}body.sent .done{display:block}
+</style>
+<section class="done" id="done" tabindex="-1" aria-live="polite">
+  <h2 id="doneH">Registration received</h2>
+  <div class="ticket"><img id="doneLogo" alt="" hidden><div><div class="no" id="doneNo">#12</div><div id="doneTeam"></div></div></div>
+  <ol id="doneSteps">
+    <li>The organisers check your ₹1,000 payment (usually within a day).</li>
+    <li>Your Team Manager username and password arrive on WhatsApp.</li>
+    <li>Log in, add your 8 players and upload the documents.</li>
+    <li>Bring the ₹2,500 balance to the desk on 24 January 2027 before your first match.</li>
+  </ol>
+  <a class="wa" href="https://wa.me/918078795729" target="_blank" rel="noopener">Questions? WhatsApp Shaun · +91 80787 95729</a>
+</section>
+
+<style>
+.demo{margin-top:34px;font-size:13px;color:var(--muted);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.demo button{font:600 13px Outfit,sans-serif;min-height:40px;padding:0 12px;border:2px solid var(--muted);background:transparent;color:var(--muted);cursor:pointer}
+.demo button[aria-pressed=true]{border-color:var(--navy);color:var(--navy);background:#fff}
+</style>
+<div class="demo">Sample data for preview: <button type="button" data-n="11" aria-pressed="true">11 of 16 taken</button><button type="button" data-n="16" aria-pressed="false">All 16 taken (waitlist)</button></div>
+</main>
+
+<style>
+.crop{position:fixed;inset:0;background:rgba(11,25,44,.82);display:none;place-items:center;padding:16px;z-index:9}
+.crop.open{display:grid}
+.crop .box{background:var(--paper);padding:18px;width:min(420px,100%);box-shadow:6px 6px 0 var(--red)}
+.crop h3{margin:0 0 10px;font:900 28px/1 'Big Shoulders Display',sans-serif}
+.crop canvas{width:100%;aspect-ratio:1;display:block;background:#fff;border:2px solid var(--navy);touch-action:none;cursor:grab}
+.crop input[type=range]{width:100%;margin:14px 0;accent-color:var(--red)}
+.crop .acts{display:flex;gap:10px;justify-content:flex-end}
+.crop .acts button{font:700 15px Outfit,sans-serif;min-height:46px;padding:0 18px;border:2px solid var(--navy);cursor:pointer;background:var(--paper);color:var(--navy)}
+.crop .acts .p{background:var(--red);border-color:var(--red);color:var(--paper)}
+</style>
+<div class="crop" id="crop" role="dialog" aria-modal="true" aria-labelledby="cropH">
+  <div class="box">
+    <h3 id="cropH">Crop your logo</h3>
+    <canvas id="cropC" width="512" height="512" aria-label="Drag to move the logo"></canvas>
+    <label for="zoom" class="hintx">Zoom</label>
+    <input type="range" id="zoom" min="1" max="4" step="0.01" value="1">
+    <div class="acts"><button type="button" id="cropX">Cancel</button><button type="button" class="p" id="cropOk">Use this logo</button></div>
+  </div>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+// logo images fall back to text chips if a file is missing
+for(const im of document.querySelectorAll('img[data-chip]')){const swap=()=>{if(!im.isConnected)return;const c=document.createElement('span');c.className='chip';c.textContent=im.dataset.chip;im.replaceWith(c);};if(im.complete&&im.naturalWidth===0)swap();else im.addEventListener('error',swap,{once:true});}
+
+/* ---- slots (sample count; the live site reads it from the database in real time) ---- */
+let taken=11;const CAP=16;
+function renderSlots(){$('slots').innerHTML=Array.from({length:CAP},(_,i)=>`<span class="slot${i<taken?' on':''}"></span>`).join('');
+ $('taken').textContent=Math.min(taken,CAP);const left=CAP-taken;$('left').textContent=left>0?`${left} left`:'Waitlist open';
+ const full=left<=0;document.body.classList.toggle('full',full);
+ $('title').textContent=full?'Join the waitlist':'Register your team';
+ $('go').textContent=full?'Join waitlist':'Register team';$('lastLeg').textContent=full?'Check and join the waitlist':'Check and submit';
+ $('payF').hidden=full;}
+renderSlots();
+document.querySelectorAll('.demo button').forEach(b=>b.addEventListener('click',()=>{taken=+b.dataset.n;document.querySelectorAll('.demo button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderSlots();}));
+
+/* ---- copy UPI ---- */
+$('copyUpi').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('upiId').textContent);$('copyUpi').textContent='Copied';setTimeout(()=>$('copyUpi').textContent='Copy',1500);}catch(e){$('copyUpi').textContent='Select & copy';}});
+
+/* ---- helpers ---- */
+const setErr=(input,msg)=>{const f=input.closest('.f');f.classList.toggle('bad',!!msg);f.querySelector('.err').textContent=msg||'';};
+function loadImg(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>res(im);im.onerror=rej;im.src=u;});}
+async function compress(file,max=1600,q=.8){const im=await loadImg(file);const k=Math.min(1,max/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);return new Promise(r=>c.toBlob(r,'image/jpeg',q));}
+
+/* ---- logo: square crop ---- */
+let logoBlob=null,logoURL='',src=null,zoom=1,ox=0,oy=0;
+const cc=$('cropC'),cx=cc.getContext('2d');
+function drawCrop(){cx.fillStyle='#fff';cx.fillRect(0,0,512,512);if(!src)return;const base=512/Math.min(src.width,src.height),s=base*zoom,w=src.width*s,h=src.height*s;
+ ox=Math.min(0,Math.max(512-w,ox));oy=Math.min(0,Math.max(512-h,oy));cx.drawImage(src,ox,oy,w,h);}
+function centre(){const base=512/Math.min(src.width,src.height),s=base*zoom;ox=(512-src.width*s)/2;oy=(512-src.height*s)/2;}
+$('logo').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+ if(f.size>2*1024*1024){setErr($('logo'),'That file is over 2 MB. Please pick a smaller one.');return;}
+ try{src=await loadImg(f);}catch(_){setErr($('logo'),'Could not read that image.');return;}
+ zoom=1;$('zoom').value=1;centre();drawCrop();$('crop').classList.add('open');$('cropOk').focus();});
+$('zoom').addEventListener('input',e=>{const c=256,pz=zoom;zoom=+e.target.value;ox=c-(c-ox)*zoom/pz;oy=c-(c-oy)*zoom/pz;drawCrop();});
+let drag=null;cc.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,ox,oy};cc.setPointerCapture(e.pointerId);});
+cc.addEventListener('pointermove',e=>{if(!drag)return;const r=512/cc.clientWidth;ox=drag.ox+(e.clientX-drag.x)*r;oy=drag.oy+(e.clientY-drag.y)*r;drawCrop();});
+cc.addEventListener('pointerup',()=>drag=null);
+const closeCrop=()=>{$('crop').classList.remove('open');$('logo').focus();};
+$('cropX').addEventListener('click',closeCrop);
+addEventListener('keydown',e=>{if(e.key==='Escape'&&$('crop').classList.contains('open'))closeCrop();});
+$('cropOk').addEventListener('click',()=>{cc.toBlob(b=>{logoBlob=b;if(logoURL)URL.revokeObjectURL(logoURL);logoURL=URL.createObjectURL(b);$('logoThumb').src=logoURL;$('logoThumb').hidden=false;$('logoT').textContent='Logo ready · tap to change';$('logoDrop').classList.add('has');setErr($('logo'),'');closeCrop();},'image/webp',.9);});
+
+/* ---- payment screenshot ---- */
+let shotBlob=null;
+$('shot').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;
+ if(!f.type.startsWith('image/')){setErr($('shot'),'Please upload an image of the payment screen.');return;}
+ shotBlob=await compress(f);if(shotBlob.size>5*1024*1024){shotBlob=null;setErr($('shot'),'Still over 5 MB after compressing. Try a cropped screenshot.');return;}
+ $('shotThumb').src=URL.createObjectURL(shotBlob);$('shotThumb').hidden=false;$('shotT').textContent='Screenshot ready · tap to change';$('shotDrop').classList.add('has');setErr($('shot'),'');});
+
+/* ---- validation ---- */
+const rules={
+ team:v=>v.trim().length<2?'Enter your team name.':'',
+ parish:v=>v.trim().length<2?'Enter your parish.':'',
+ rep:v=>v.trim().length<2?'Enter the representative’s name.':'',
+ wa:v=>{const d=v.replace(/\D/g,'').replace(/^(91|0)(?=\d{10}$)/,'');return /^[6-9]\d{9}$/.test(d)?'':'Enter a 10-digit Indian mobile number.';},
+ em:v=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim())?'':'Enter a valid email address.',
+ utr:v=>/^[A-Za-z0-9]{10,22}$/.test(v.trim())?'':'Enter the transaction ID from the payment screen (usually 12 digits).',
+};
+for(const id in rules)$(id).addEventListener('blur',()=>{if($(id).value)setErr($(id),rules[id]($(id).value));});
+$('form').addEventListener('submit',e=>{e.preventDefault();const full=document.body.classList.contains('full');let first=null;
+ const fail=(el,msg)=>{setErr(el,msg);if(msg&&!first)first=el;};
+ for(const id in rules){if(full&&id==='utr')continue;fail($(id),rules[id]($(id).value));}
+ fail($('logo'),logoBlob?'':'Add your team logo.');
+ if(!full)fail($('shot'),shotBlob?'':'Upload the payment screenshot.');
+ fail($('ok'),$('ok').checked?'':'Please tick to agree.');
+ if(first){first.focus();return;}
+ // success (prototype): show the confirmation ticket
+ const no=Math.min(taken+1,CAP);
+ $('doneH').textContent=full?'You’re on the waitlist':'Registration received';
+ $('doneNo').textContent=full?`Waitlist #${taken-CAP+1}`:`Place #${no} of 16`;
+ $('doneTeam').textContent=`${$('team').value.trim()} · ${$('parish').value.trim()}`;
+ $('doneLogo').src=logoURL;$('doneLogo').hidden=false;
+ if(full)$('doneSteps').innerHTML='<li>If a registered team withdraws, the next team on the waitlist gets a WhatsApp message.</li><li>You then pay the ₹1,000 advance to take the place.</li>';
+ document.body.classList.add('sent');$('done').focus();scrollTo({top:$('done').offsetTop-20,behavior:'smooth'});});
+}
+</script>
+</body>
+</html>
