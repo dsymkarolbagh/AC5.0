@@ -1,2 +1,23 @@
 .DS_Store
 .claude/
+
+# dependencies
+/node_modules
+
+# next.js
+/.next/
+/out/
+/build
+next-env.d.ts
+*.tsbuildinfo
+
+# env files
+.env*
+!.env.example
+
+# vercel
+.vercel
+
+# debug
+npm-debug.log*
+*.pem
