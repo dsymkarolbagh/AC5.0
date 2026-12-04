@@ -19,7 +19,7 @@ Open http://localhost:3000.
    - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (publishable key, or the legacy `anon` key)
    - `SUPABASE_SECRET_KEY` (secret key, or the legacy `service_role` key). Never share it or put it in a `NEXT_PUBLIC_` variable.
 3. **Turn off public sign-up:** Authentication → Sign In / Providers → Email: untick *Allow new users to sign up*. Leave *Confirm email* as it is.
-4. **Create the schema:** SQL Editor → New query → paste `supabase/migrations/0001_init.sql` → Run. Then the same, in order, for `0002_demo.sql`, `0003_service_role_grants.sql` and `0004_registration.sql` (0004 also creates the Storage buckets `team-logos`, public, and `team-files`, private).
+4. **Create the schema:** SQL Editor → New query → paste `supabase/migrations/0001_init.sql` → Run. Then the same, in order, for `0002_demo.sql`, `0003_service_role_grants.sql`, `0004_registration.sql` and `0005_team_portal.sql` (0004 also creates the Storage buckets `team-logos`, public, and `team-files`, private).
 5. **Create the 3 admin users:** Authentication → Users → Add user → *Create new user*, once each for `super@ac.com`, `score@ac.com`, `form@ac.com`. Set a strong password and tick **Auto Confirm User**. No email is sent; these are not real inboxes.
 6. **Seed:** SQL Editor → paste `supabase/seed.sql` → Run. This adds settings, the editions 1.0 → 5.0, groups A–D and the three admin roles. It adds **no teams**.
 7. Restart `npm run dev` and sign in at `/login` as `super@ac.com`.
@@ -45,6 +45,19 @@ Open http://localhost:3000.
 - **Admin → Registrations** (Form/Super Admin): check each UPI reference against the bank app, then **Verify advance & issue login**. That creates the Team Manager login (`team-<slug>`), shown once with *Send via WhatsApp* and *Send via email* buttons; the manager picks a new password at first sign-in. Logins are never issued before the advance is verified.
 - The Super Admin can **withdraw/reject** a team (reason required; frees the place and deletes its login) and **promote** the next team from the waitlist, with a WhatsApp invite to pay.
 - Spam protection: a hidden honeypot field and at most 5 registrations per connection per hour.
+
+## Team Manager portal (`/team`)
+
+After the advance is verified, the manager signs in with `team-<slug>` and picks a new password. Their page has:
+
+- **Checklist:** advance paid · declaration letter · player proofs · balance paid · lineup for the next match.
+- **Squad:** up to 8 players (name, unique number, position, guest from another parish: max 2), each with a Christian proof (baptism certificate or parish ID; photo or PDF, compressed on the phone). Badges: Being checked · Verified · Rejected with the reason. Editing a player's name or guest status, or uploading a new proof, sends them back for checking.
+- **Parish declaration letter** signed by the parish priest and captain.
+- **Roster lock:** set *Roster lock* in Admin → Settings. After it, managers can't change the squad; the database enforces it.
+- **Lineup:** once fixtures exist, 6 starters (one GK) and up to 2 subs, editable until 15 minutes before kick-off.
+- **Payment** status and **messages** from the organisers.
+
+**Admin → Documents & players** (Form/Super Admin): an overview of what each team is missing, and Verify / Reject (with a reason) for every proof and declaration. Verifying a proof verifies the player.
 
 ## Google Drive folders (optional, free)
 
