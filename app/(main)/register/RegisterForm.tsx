@@ -304,7 +304,7 @@ export default function RegisterForm(p: Props) {
               <legend>{full ? "Check and join the waitlist" : "Check and submit"}</legend>
               <ul className="rules">
                 <li>6-a-side. Squad of up to 8 players, at most 2 from outside your parish.</li>
-                <li>After approval you’ll get a Team Manager login to add players, their Christian proof (baptism certificate or parish ID) and the declaration letter signed by your parish priest and captain.</li>
+                <li>After approval you’ll get a Team Manager login to add players, their Christian proof (baptism certificate or parish ID) and get the parish declaration signed online by your parish priest (no printing).</li>
                 <li>Your place is confirmed once the organisers verify the ₹1,000 payment.</li>
               </ul>
               <div className={`f${errs.ok ? " bad" : ""}`}><label className="check"><input type="checkbox" id="ok" name="ok" required aria-describedby="ok-e" /> I agree that DSYM Karol Bagh may store our team’s details and documents to run the tournament.</label><span className="err" id="ok-e">{errs.ok}</span></div>

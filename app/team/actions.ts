@@ -6,6 +6,7 @@ import { supabaseServer } from "@/lib/supabase/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { SITE_TAG } from "@/lib/data";
 import { driveEnabled, driveName, uploadToDrive, type DriveSub } from "@/lib/drive";
+import { countryCode, toE164 } from "@/lib/phone";
 
 export type TeamState = { error?: string; ok?: string } | undefined;
 
@@ -129,4 +130,54 @@ export async function markRead(fd: FormData) {
   const sb = await supabaseServer();
   await sb.from("notification_reads").upsert({ notification_id: String(fd.get("id") ?? ""), user_id: me.id }, { ignoreDuplicates: true });
   refresh();
+}
+
+/**
+ * Team Manager: the parish priest signs the declaration online. The page drawn in the browser is stored as the
+ * team's declaration document (Form Admin reviews it as before); the details and the squad (read from the
+ * database, not the browser) go into parish_declarations.
+ */
+export async function signDeclaration(_: TeamState, fd: FormData): Promise<TeamState> {
+  const me = await requireRole("team_manager");
+  const priest = String(fd.get("priest") ?? "").trim().replace(/\s+/g, " ");
+  const cc = String(fd.get("cc") ?? "");
+  const phone = toE164(cc, String(fd.get("phone") ?? ""));
+  const page = fd.get("page");
+  if (priest.length < 3 || priest.length > 80) return { error: "Enter the parish priest's full name." };
+  if (!countryCode(cc)) return { error: "Enter the country code of the priest's phone, e.g. +91." };
+  if (!phone) return { error: "Enter the priest's mobile number (Indian numbers: 10 digits)." };
+  if (!(page instanceof File) || page.size === 0 || page.type !== "image/png" || page.size > 4 * MB) return { error: "The signed page could not be prepared. Please try again." };
+
+  const admin = supabaseAdmin();
+  const { data: team } = await admin.from("teams").select("id,name,edition_id,status").eq("id", me.teamId!).single();
+  if (!team || !["registered", "active"].includes(team.status)) return { error: "Your team is not active." };
+  const { data: squad } = await admin.from("players").select("id,full_name,jersey_no,position,is_guest").eq("team_id", team.id).order("jersey_no");
+  if ((squad ?? []).length < 6) return { error: "Add at least 6 players first: the priest signs for your squad." };
+
+  const path = `${team.id}/declaration/online-${crypto.randomUUID().slice(0, 8)}.png`;
+  const up = await admin.storage.from("team-files").upload(path, page, { contentType: "image/png" });
+  if (up.error) { console.error(up.error); return { error: "Could not save the declaration. Please try again." }; }
+  const name = driveName(team.name, "DECLARATION", "png");
+  const { data: doc, error } = await admin.from("documents")
+    .insert({ edition_id: team.edition_id, team_id: team.id, kind: "declaration", file_path: path, file_name: name, uploaded_by: me.id, status: "pending" })
+    .select("id").single();
+  if (error || !doc) { await admin.storage.from("team-files").remove([path]); return { error: friendly(error?.message ?? "insert failed") }; }
+  const { error: de } = await admin.from("parish_declarations").insert({
+    edition_id: team.edition_id, team_id: team.id, document_id: doc.id, priest_name: priest, priest_phone: phone, signed_by: me.id,
+    players: (squad ?? []).map((p) => ({ id: p.id, name: p.full_name, no: p.jersey_no, position: p.position, guest: p.is_guest })),
+  });
+  if (de) { console.error(de); await admin.from("documents").delete().eq("id", doc.id); await admin.storage.from("team-files").remove([path]); return { error: "Could not save the declaration. Please try again." }; }
+
+  if (driveEnabled()) {
+    after(async () => {
+      try {
+        const { data: r } = await admin.from("registrations").select("drive_folder_id").eq("team_id", team.id).maybeSingle();
+        if (!r?.drive_folder_id) return;
+        const d = await uploadToDrive(r.drive_folder_id, "02 Declaration", name, page);
+        await admin.from("documents").update({ drive_file_id: d.fileId, drive_url: d.url }).eq("id", doc.id);
+      } catch (e) { console.error("Drive upload", e); }
+    });
+  }
+  refresh();
+  return { ok: "Declaration signed and sent. The organisers will check it." };
 }

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { DeclarationForm } from "./Declaration";
 import { Suspense } from "react";
 import { requireRole } from "@/lib/auth";
 import { supabaseServer } from "@/lib/supabase/server";
@@ -49,6 +50,7 @@ async function TeamHome() {
     sb.rpc("roster_locked"),
     getSettings(),
   ]);
+  const { data: decl } = await sb.from("parish_declarations").select("priest_name,priest_phone,players,signed_at").eq("team_id", teamId).order("signed_at", { ascending: false }).limit(1).maybeSingle();
   if (!team) return <p>Your team could not be found. Please contact the organisers.</p>;
   if (team.status === "withdrawn" || team.status === "rejected") return <p>Your team is no longer registered for this edition.</p>;
 
@@ -60,6 +62,8 @@ async function TeamHome() {
   const locked = lockedNow === true; // decided by the database clock, same rule as the squad trigger
   const guests = squad.filter((p) => p.is_guest).length;
   const advance = (pays ?? []).find((p) => p.kind === "advance");
+  const signedIds = new Set(((decl?.players ?? []) as { id: string; name: string; guest: boolean }[]).map((p) => `${p.id}|${p.name}|${p.guest}`));
+  const squadChanged = !!decl && (signedIds.size !== squad.length || squad.some((p) => !signedIds.has(`${p.id}|${p.full_name}|${p.is_guest}`)));
 
   // signed links to the manager's own files (1 hour)
   const paths = allDocs.map((d) => d.file_path).filter(Boolean) as string[];
@@ -98,7 +102,7 @@ async function TeamHome() {
   const proofsOk = squad.length >= 6 && squad.every((p) => p.status === "verified");
   const steps: [string, boolean, string][] = [
     ["Advance paid", advanceOk, advanceOk ? "₹1,000 verified" : team.payment_status === "rejected" ? "Payment not received: see below" : "Waiting for the organisers"],
-    ["Declaration letter", declaration?.status === "verified", declaration ? (declaration.status === "verified" ? "Verified" : declaration.status === "rejected" ? "Rejected: upload again" : "Being checked") : "Not uploaded"],
+    ["Parish declaration", declaration?.status === "verified" && !squadChanged, declaration ? (squadChanged ? "Squad changed: sign again" : declaration.status === "verified" ? "Verified" : declaration.status === "rejected" ? "Rejected: sign again" : "Being checked") : "Not signed yet"],
     ["Player proofs", proofsOk, `${verifiedPlayers} of ${squad.length} players verified${squad.length < 6 ? " · add at least 6" : ""}`],
     ["Balance paid", team.payment_status === "fully_paid", team.payment_status === "fully_paid" ? "Fully paid" : "₹2,500 at the desk on match day"],
     ["Lineup for next match", !!next && lineup.starters.length === 6, next ? (lineup.starters.length === 6 ? "Saved" : "Not picked yet") : "Fixtures not out yet"],
@@ -179,12 +183,14 @@ async function TeamHome() {
           {/* declaration */}
           <Card label="dcH">
             <H2 id="dcH">Parish declaration</H2>
-            <p className="m-0 mb-3 text-sm text-muted">A letter signed by your parish priest and team captain confirming the players belong to your parish. A clear photo or a PDF.</p>
-            <div className="flex flex-wrap items-center gap-3">
+            <p className="m-0 mb-3 text-sm text-muted">Signed online by your parish priest, confirming your players belong to the parish. No printing: open this page on your phone, give it to the priest to fill in and sign with a finger.</p>
+            <div className="mb-3 flex flex-wrap items-center gap-3">
               <Badge status={declaration?.status} reason={declaration?.reject_reason} />
-              {view(declaration) && <a href={view(declaration)!} target="_blank" rel="noopener" className="text-sm">View ↗</a>}
-              <UploadDoc kind="declaration" label={declaration ? "Replace letter" : "Upload letter"} />
+              {view(declaration) && <a href={view(declaration)!} target="_blank" rel="noopener" className="text-sm">View signed page ↗</a>}
             </div>
+            {decl && <p className="m-0 mb-3 text-sm">Signed by <b>{decl.priest_name}</b> ({decl.priest_phone}) on {new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }).format(new Date(decl.signed_at))}.</p>}
+            {squadChanged && <p role="alert" className="m-0 mb-3 border-2 border-red bg-[#FCE3E7] p-3 text-sm font-semibold text-[#8E0E22]">Your squad changed after the priest signed. Ask the priest to sign again for the new squad.</p>}
+            <DeclarationForm team={team.name} parish={team.parish} players={squad} again={!!declaration && declaration.status !== "rejected" && !squadChanged} />
           </Card>
         </div>
 

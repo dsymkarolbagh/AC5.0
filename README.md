@@ -19,7 +19,7 @@ Open http://localhost:3000.
    - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (publishable key, or the legacy `anon` key)
    - `SUPABASE_SECRET_KEY` (secret key, or the legacy `service_role` key). Never share it or put it in a `NEXT_PUBLIC_` variable.
 3. **Turn off public sign-up:** Authentication → Sign In / Providers → Email: untick *Allow new users to sign up*. Leave *Confirm email* as it is.
-4. **Create the schema:** SQL Editor → New query → paste `supabase/migrations/0001_init.sql` → Run. Then the same, in order, for `0002_demo.sql`, `0003_service_role_grants.sql`, `0004_registration.sql`, `0005_team_portal.sql`, `0006_match_day.sql`, `0007_notifications_desk.sql` and `0008_whatsapp_country_code.sql` (0004 also creates the Storage buckets `team-logos`, public, and `team-files`, private).
+4. **Create the schema:** SQL Editor → New query → paste `supabase/migrations/0001_init.sql` → Run. Then the same, in order, for `0002_demo.sql`, `0003_service_role_grants.sql`, `0004_registration.sql`, `0005_team_portal.sql`, `0006_match_day.sql`, `0007_notifications_desk.sql`, `0008_whatsapp_country_code.sql` and `0009_online_declaration.sql` (0004 also creates the Storage buckets `team-logos`, public, and `team-files`, private).
 5. **Create the 3 admin users:** Authentication → Users → Add user → *Create new user*, once each for `super@ac.com`, `score@ac.com`, `form@ac.com`. Set a strong password and tick **Auto Confirm User**. No email is sent; these are not real inboxes.
 6. **Seed:** SQL Editor → paste `supabase/seed.sql` → Run. This adds settings, the editions 1.0 → 5.0, groups A–D and the three admin roles. It adds **no teams**.
 7. Restart `npm run dev` and sign in at `/login` as `super@ac.com`.
@@ -50,9 +50,9 @@ Open http://localhost:3000.
 
 After the advance is verified, the manager signs in with `team-<slug>` and picks a new password. Their page has:
 
-- **Checklist:** advance paid · declaration letter · player proofs · balance paid · lineup for the next match.
+- **Checklist:** advance paid · parish declaration · player proofs · balance paid · lineup for the next match.
 - **Squad:** up to 8 players (name, unique number, position, guest from another parish: max 2), each with a Christian proof (baptism certificate or parish ID; photo or PDF, compressed on the phone). Badges: Being checked · Verified · Rejected with the reason. Editing a player's name or guest status, or uploading a new proof, sends them back for checking.
-- **Parish declaration letter** signed by the parish priest and captain.
+- **Parish declaration, signed online:** the manager hands the phone to the parish priest, who enters their name and phone number (with country code) and signs with a finger. The app saves a one-page signed declaration listing the squad as the team's declaration document; the Form Admin sees the priest's name and a tap-to-call number, and a warning if the squad changed after signing (the manager is asked to get it signed again). Needs `0009_online_declaration.sql`.
 - **Roster lock:** set *Roster lock* in Admin → Settings. After it, managers can't change the squad; the database enforces it.
 - **Lineup:** once fixtures exist, 6 starters (one GK) and up to 2 subs, editable until 15 minutes before kick-off.
 - **Payment** status and **messages** from the organisers.
@@ -110,7 +110,7 @@ Without these variables everything still works: logos and payment screenshots st
 ## Match-day checklist (24 Jan 2027)
 
 **The week before**
-- [ ] All 16 teams *fully verified*: advance, declaration letter, player proofs (Admin → Documents).
+- [ ] All 16 teams *fully verified*: advance, parish declaration, player proofs (Admin → Documents).
 - [ ] Draw done (Groups & draw) and the schedule generated, checked and saved (Schedule). Coin tosses recorded if a group needs one later.
 - [ ] Roster lock time set (Settings). Managers told to submit lineups.
 - [ ] No demo data left (no red DEMO banner). If there is: Admin → Wipe all demo data.

@@ -30,7 +30,7 @@ async function NotificationsContent() {
   for (const t of tList) {
     const out: string[] = [];
     const decl = (docs ?? []).find((d) => d.team_id === t.id && d.kind === "declaration");
-    if (!decl) out.push("declaration letter"); else if (decl.status === "rejected") out.push("declaration letter (rejected)");
+    if (!decl) out.push("parish declaration (signed online by the priest)"); else if (decl.status === "rejected") out.push("parish declaration (rejected: sign again)");
     for (const p of (players ?? []).filter((x) => x.team_id === t.id)) {
       const d = (docs ?? []).find((x) => x.player_id === p.id);
       if (!d) out.push(`ID proof for ${p.full_name}`); else if (d.status === "rejected") out.push(`ID proof for ${p.full_name} (rejected)`);
