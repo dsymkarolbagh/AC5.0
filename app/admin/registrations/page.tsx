@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { formatPhone } from "@/lib/phone";
 import { requireRole } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { waLink } from "@/lib/content";
@@ -13,7 +14,7 @@ type Team = { id: string; slug: string; place_no: number | null; payment_status:
 type Pay = { team_id: string; status: string; reject_reason: string | null; verified_at: string | null; upi_txn_id: string | null; file_path: string | null };
 
 const when = (iso: string) => new Intl.DateTimeFormat("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }).format(new Date(iso));
-const phone = (p: string) => `+91 ${p.slice(3, 8)} ${p.slice(8)}`;
+const phone = formatPhone;
 
 const BADGE: Record<string, [string, string]> = {
   advance_pending: ["Advance to check", "bg-gold text-navy"],

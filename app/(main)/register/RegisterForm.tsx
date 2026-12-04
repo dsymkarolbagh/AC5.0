@@ -1,5 +1,6 @@
 "use client";
 import "./register.css";
+import { countryCode, toE164 } from "@/lib/phone";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import { waLink } from "@/lib/content";
@@ -22,10 +23,8 @@ const rules: Record<string, (v: string) => string> = {
   team: (v) => (v.trim().length < 2 ? "Enter your team name." : ""),
   parish: (v) => (v.trim().length < 2 ? "Enter your parish." : ""),
   rep: (v) => (v.trim().length < 2 ? "Enter the representative’s name." : ""),
-  wa: (v) => {
-    const d = v.replace(/\D/g, "").replace(/^(91|0)(?=\d{10}$)/, "");
-    return /^[6-9]\d{9}$/.test(d) ? "" : "Enter a 10-digit Indian mobile number.";
-  },
+  cc: (v) => (countryCode(v) ? "" : "Enter the country code, e.g. +91."),
+  wa: (v) => (/^\d{6,14}$/.test(v.replace(/\D/g, "").replace(/^0+/, "")) ? "" : "Enter the mobile number without the country code."),
   em: (v) => (/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()) ? "" : "Enter a valid email address."),
   utr: (v) => (/^[A-Za-z0-9]{10,22}$/.test(v.trim()) ? "" : "Enter the transaction ID from the payment screen (usually 12 digits)."),
 };
@@ -148,6 +147,7 @@ export default function RegisterForm(p: Props) {
     const form = e.currentTarget, fd = new FormData(form);
     const next: Record<string, string> = {};
     for (const k in rules) { if (full && k === "utr") continue; next[k] = rules[k](String(fd.get(k) ?? "")); }
+    if (!next.cc && !next.wa && !toE164(String(fd.get("cc") ?? ""), String(fd.get("wa") ?? ""))) next.wa = "Indian numbers have 10 digits starting with 6, 7, 8 or 9.";
     next.logo = logo ? "" : "Add your team logo.";
     next.shot = !full && !shot ? "Upload the payment screenshot." : "";
     next.ok = fd.get("ok") ? "" : "Please tick to agree.";
@@ -251,7 +251,15 @@ export default function RegisterForm(p: Props) {
               <legend>Team contact</legend>
               <div className={`f${errs.rep ? " bad" : ""}`}><label htmlFor="rep">Representative’s full name</label><input id="rep" name="rep" type="text" autoComplete="name" maxLength={60} required onBlur={blur("rep")} aria-describedby="rep-e" /><span className="err" id="rep-e">{errs.rep}</span></div>
               <div className="two">
-                <div className={`f${errs.wa ? " bad" : ""}`}><label htmlFor="wa">WhatsApp number</label><input id="wa" name="wa" type="tel" autoComplete="tel" inputMode="tel" placeholder="98765 43210" required onBlur={blur("wa")} aria-describedby="wa-h wa-e" /><span className="hintx" id="wa-h">Your Team Manager login is sent here.</span><span className="err" id="wa-e">{errs.wa}</span></div>
+                <div className={`f${errs.wa || errs.cc ? " bad" : ""}`}>
+                  <label htmlFor="wa">WhatsApp number (with country code)</label>
+                  <div className="phone">
+                    <input id="cc" name="cc" type="tel" inputMode="tel" autoComplete="tel-country-code" placeholder="+91" maxLength={5} required aria-label="Country code" onBlur={blur("cc")} aria-describedby="wa-h cc-e" />
+                    <input id="wa" name="wa" type="tel" autoComplete="tel-national" inputMode="tel" placeholder="98765 43210" required onBlur={blur("wa")} aria-describedby="wa-h wa-e" />
+                  </div>
+                  <span className="hintx" id="wa-h">Country code first (+91 for India). Your Team Manager login is sent here.</span>
+                  <span className="err" id="cc-e">{errs.cc}</span><span className="err" id="wa-e">{errs.wa}</span>
+                </div>
                 <div className={`f${errs.em ? " bad" : ""}`}><label htmlFor="em">Email</label><input id="em" name="em" type="email" autoComplete="email" required onBlur={blur("em")} aria-describedby="em-e" /><span className="err" id="em-e">{errs.em}</span></div>
               </div>
             </fieldset>

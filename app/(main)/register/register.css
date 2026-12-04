@@ -89,3 +89,5 @@
 .reg .crop .acts { display: flex; gap: 10px; justify-content: flex-end; }
 .reg .crop .acts button { font: 700 15px var(--font-body), sans-serif; min-height: 46px; padding: 0 18px; border: 2px solid var(--navy); cursor: pointer; background: var(--paper); color: var(--navy); }
 .reg .crop .acts .p { background: var(--red); border-color: var(--red); color: var(--paper); }
+.reg .phone { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); gap: 8px; }
+.reg .f.bad .phone input { border-color: var(--red); }

@@ -7,6 +7,7 @@ import { supabaseAdmin } from "@/lib/supabase/admin";
 import { hasSupabase } from "@/lib/supabase/env";
 import { SITE_TAG } from "@/lib/data";
 import { createTeamFolder, driveEnabled, driveName, uploadToDrive } from "@/lib/drive";
+import { countryCode, toE164 } from "@/lib/phone";
 
 export type RegisterResult =
   | { ok: true; kind: "place"; place: number; cap: number }
@@ -17,11 +18,6 @@ const MB = 1024 * 1024;
 const HEX = /^#[0-9A-Fa-f]{6}$/;
 const str = (fd: FormData, k: string) => String(fd.get(k) ?? "").trim();
 
-/** "98765 43210", "+91 98765-43210", "098765 43210" → "+919876543210", or null. */
-function normaliseMobile(v: string) {
-  const d = v.replace(/\D/g, "").replace(/^(91|0)(?=\d{10}$)/, "");
-  return /^[6-9]\d{9}$/.test(d) ? `+91${d}` : null;
-}
 
 const MESSAGES: Record<string, { error: string; field?: string }> = {
   name_taken: { error: "A team with this name has already registered. Add a letter or area, like “Karol Bagh B”.", field: "team" },
@@ -38,14 +34,15 @@ export async function submitRegistration(fd: FormData): Promise<RegisterResult> 
 
   const team = str(fd, "team"), parish = str(fd, "parish"), rep = str(fd, "rep"), email = str(fd, "em");
   const c1 = str(fd, "c1"), c2 = str(fd, "c2"), utrRaw = str(fd, "utr");
-  const wa = normaliseMobile(str(fd, "wa"));
+  const cc = str(fd, "cc"), wa = toE164(cc, str(fd, "wa"));
   const logo = fd.get("logo"), shot = fd.get("shot");
 
   if (team.length < 2 || team.length > 40) return { ok: false, error: "Enter your team name (2–40 characters).", field: "team" };
   if (parish.length < 2 || parish.length > 60) return { ok: false, error: "Enter your parish.", field: "parish" };
   if (!HEX.test(c1) || !HEX.test(c2)) return { ok: false, error: "Pick your two team colours.", field: "c1" };
   if (rep.length < 2 || rep.length > 60) return { ok: false, error: "Enter the representative’s name.", field: "rep" };
-  if (!wa) return { ok: false, error: "Enter a 10-digit Indian mobile number.", field: "wa" };
+  if (!countryCode(cc)) return { ok: false, error: "Enter the country code, e.g. +91.", field: "cc" };
+  if (!wa) return { ok: false, error: cc.replace(/\D/g, "") === "91" ? "Indian numbers have 10 digits starting with 6, 7, 8 or 9." : "Enter the mobile number without the country code.", field: "wa" };
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || email.length > 120) return { ok: false, error: "Enter a valid email address.", field: "em" };
   if (!(logo instanceof File) || logo.size === 0) return { ok: false, error: "Add your team logo.", field: "logo" };
   if (logo.size > 2 * MB || !/^image\/(webp|png|jpeg)$/.test(logo.type)) return { ok: false, error: "The logo must be an image under 2 MB.", field: "logo" };

@@ -19,7 +19,7 @@ Open http://localhost:3000.
    - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (publishable key, or the legacy `anon` key)
    - `SUPABASE_SECRET_KEY` (secret key, or the legacy `service_role` key). Never share it or put it in a `NEXT_PUBLIC_` variable.
 3. **Turn off public sign-up:** Authentication → Sign In / Providers → Email: untick *Allow new users to sign up*. Leave *Confirm email* as it is.
-4. **Create the schema:** SQL Editor → New query → paste `supabase/migrations/0001_init.sql` → Run. Then the same, in order, for `0002_demo.sql`, `0003_service_role_grants.sql`, `0004_registration.sql`, `0005_team_portal.sql`, `0006_match_day.sql` and `0007_notifications_desk.sql` (0004 also creates the Storage buckets `team-logos`, public, and `team-files`, private).
+4. **Create the schema:** SQL Editor → New query → paste `supabase/migrations/0001_init.sql` → Run. Then the same, in order, for `0002_demo.sql`, `0003_service_role_grants.sql`, `0004_registration.sql`, `0005_team_portal.sql`, `0006_match_day.sql`, `0007_notifications_desk.sql` and `0008_whatsapp_country_code.sql` (0004 also creates the Storage buckets `team-logos`, public, and `team-files`, private).
 5. **Create the 3 admin users:** Authentication → Users → Add user → *Create new user*, once each for `super@ac.com`, `score@ac.com`, `form@ac.com`. Set a strong password and tick **Auto Confirm User**. No email is sent; these are not real inboxes.
 6. **Seed:** SQL Editor → paste `supabase/seed.sql` → Run. This adds settings, the editions 1.0 → 5.0, groups A–D and the three admin roles. It adds **no teams**.
 7. Restart `npm run dev` and sign in at `/login` as `super@ac.com`.
