@@ -91,7 +91,7 @@ async function TeamHome() {
 
   // notifications for this team (RLS filters to ours, all teams, our group and public)
   const [{ data: notes }, { data: reads }] = await Promise.all([
-    sb.from("notifications").select("id,title,body,created_at,audience,pinned").in("audience", ["team", "all_teams", "group", "public"]).order("pinned", { ascending: false }).order("created_at", { ascending: false }).limit(20),
+    sb.from("notifications").select("id,title,body,created_at,audience,pinned").in("audience", ["team", "all_teams", "group", "public"]).order("pinned", { ascending: false }).order("sort_at", { ascending: false }).limit(20),
     sb.from("notification_reads").select("notification_id").eq("user_id", me.id),
   ]);
   const read = new Set((reads ?? []).map((r) => r.notification_id));

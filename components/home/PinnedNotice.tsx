@@ -14,7 +14,7 @@ export async function PinnedNotice() {
   const { data: ed } = await sb.from("editions").select("id").eq("is_current", true).maybeSingle();
   if (!ed) return null;
   const { data: n } = await sb.from("notifications").select("title,body").eq("edition_id", ed.id).eq("audience", "public").eq("pinned", true)
-    .order("created_at", { ascending: false }).limit(1).maybeSingle();
+    .order("sort_at", { ascending: false }).limit(1).maybeSingle();
   if (!n) return null;
   return (
     <aside aria-label="Announcement" className="border-y-2 border-navy bg-gold px-4 py-3 sm:px-[5vw]">

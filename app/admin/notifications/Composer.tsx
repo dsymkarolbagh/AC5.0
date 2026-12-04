@@ -40,7 +40,7 @@ export function Composer({ teams, groups, missing }: { teams: Opt[]; groups: Opt
   };
 
   return (
-    <form action={action} className="grid gap-4 border-2 border-navy bg-paper-2 p-4 shadow-print" onSubmit={() => setTimeout(() => window.scrollTo({ top: 0, behavior: "smooth" }), 0)}>
+    <form action={action} className="grid gap-4 self-start border-2 border-navy bg-paper-2 p-4 shadow-print" onSubmit={() => setTimeout(() => window.scrollTo({ top: 0, behavior: "smooth" }), 0)}>
       <h2 className="m-0 font-display text-3xl font-black text-navy uppercase">New message</h2>
       <Notice state={state} />
       {state?.wa && <WaList links={state.wa} />}
@@ -84,7 +84,7 @@ export function Composer({ teams, groups, missing }: { teams: Opt[]; groups: Opt
         <input id="title" name="title" required maxLength={120} className={inputCls} value={title} onChange={(e) => setTitle(e.target.value)} />
       </Field>
       <Field label="Message" htmlFor="body">
-        <textarea id="body" name="body" required maxLength={2000} rows={4} className={`${inputCls} py-2`} value={body} onChange={(e) => setBody(e.target.value)} />
+        <textarea id="body" name="body" required maxLength={5000} rows={4} className={`${inputCls} py-2`} value={body} onChange={(e) => setBody(e.target.value)} />
       </Field>
 
       {audience === "public" ? (

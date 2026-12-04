@@ -2,9 +2,12 @@ import { Suspense } from "react";
 import { requireRole } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { Composer } from "./Composer";
-import { deleteNotice, togglePin } from "./actions";
+import { deleteNotice, moveNotice, togglePin } from "./actions";
+import { EditNotice } from "./EditNotice";
 
 const when = (iso: string) => new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }).format(new Date(iso));
+/** ISO time -> value for a datetime-local input, in IST. */
+const istLocal = (iso: string | null) => (iso ? new Date(iso).toLocaleString("sv-SE", { timeZone: "Asia/Kolkata" }).slice(0, 16).replace(" ", "T") : "");
 const btn = "inline-flex min-h-11 cursor-pointer items-center border-2 border-navy bg-paper px-3 text-sm font-semibold text-navy";
 
 async function NotificationsContent() {
@@ -15,7 +18,7 @@ async function NotificationsContent() {
   const [{ data: teams }, { data: groups }, { data: notes }, { data: mgrs }, { data: players }, { data: docs }] = await Promise.all([
     admin.from("teams").select("id,name,group_id").eq("edition_id", ed.id).in("status", ["registered", "active"]).order("name"),
     admin.from("groups").select("id,name").eq("edition_id", ed.id).order("name"),
-    admin.from("notifications").select("id,audience,team_id,group_id,title,body,pinned,expires_at,template,auto_key,created_at,notification_reads(user_id,read_at)").eq("edition_id", ed.id).order("created_at", { ascending: false }).limit(100),
+    admin.from("notifications").select("id,audience,team_id,group_id,title,body,pinned,expires_at,template,auto_key,created_at,sort_at,notification_reads(user_id,read_at)").eq("edition_id", ed.id).order("pinned", { ascending: false }).order("sort_at", { ascending: false }).limit(100),
     admin.from("profiles").select("id,team_id").eq("role", "team_manager"),
     admin.from("players").select("id,team_id,full_name,status").eq("edition_id", ed.id),
     admin.from("current_documents").select("team_id,kind,player_id,status").eq("edition_id", ed.id).in("kind", ["declaration", "player_proof"]),
@@ -52,10 +55,18 @@ async function NotificationsContent() {
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <Composer teams={tList.map((t) => ({ id: t.id, name: t.name }))} groups={(groups ?? []).map((g) => ({ id: g.id, name: g.name }))} missing={missing} />
         <section aria-labelledby="sentH">
-          <h2 id="sentH" className="m-0 mb-3 font-display text-3xl font-black text-navy uppercase">Sent</h2>
-          {(notes ?? []).length === 0 ? <p className="text-muted">Nothing sent yet.</p> : (
+          <h2 id="sentH" className="m-0 mb-1 font-display text-3xl font-black text-navy uppercase">Sent</h2>
+          <p className="m-0 mb-3 text-sm text-muted">Shown in the same order as on the Updates page and in the managers&apos; portal. Pinned ones always stay on top.</p>
+          {(notes ?? []).length === 0 ? <p className="text-muted">Nothing sent yet.</p> : [
+            { key: "pub", label: "Public · Updates page", list: (notes ?? []).filter((n) => n.audience === "public") },
+            { key: "team", label: "Team messages · Manager portal", list: (notes ?? []).filter((n) => n.audience !== "public") },
+          ].filter((g) => g.list.length > 0).map((g) => (
+            <div key={g.key} className="mb-6">
+            <h3 className="m-0 mb-2 text-sm font-bold tracking-[.12em] text-muted uppercase">{g.label}</h3>
             <ol className="m-0 grid list-none gap-3 p-0">
-              {(notes ?? []).map((n) => {
+              {g.list.map((n, i) => {
+                const prev = g.list[i - 1], next = g.list[i + 1];
+                const canUp = !!prev && prev.pinned === n.pinned, canDown = !!next && next.pinned === n.pinned;
                 const rc = recipients(n);
                 const readBy = new Set((n.notification_reads ?? []).map((r) => mgrTeam.get(r.user_id)).filter(Boolean));
                 return (
@@ -78,16 +89,20 @@ async function NotificationsContent() {
                       </details>
                     )}
                     <div className="mt-2 flex flex-wrap gap-2">
+                      <form action={moveNotice}><input type="hidden" name="id" value={n.id} /><input type="hidden" name="dir" value="up" /><button className={`${btn} disabled:cursor-default disabled:opacity-40`} disabled={!canUp} aria-label={`Move “${n.title}” up`}>↑ Up</button></form>
+                      <form action={moveNotice}><input type="hidden" name="id" value={n.id} /><input type="hidden" name="dir" value="down" /><button className={`${btn} disabled:cursor-default disabled:opacity-40`} disabled={!canDown} aria-label={`Move “${n.title}” down`}>↓ Down</button></form>
                       {n.audience === "public" && (
                         <form action={togglePin}><input type="hidden" name="id" value={n.id} /><input type="hidden" name="pinned" value={String(!n.pinned)} /><button className={btn}>{n.pinned ? "Unpin" : "Pin on home"}</button></form>
                       )}
                       <form action={deleteNotice}><input type="hidden" name="id" value={n.id} /><button className={btn}>Delete</button></form>
                     </div>
+                    <EditNotice n={{ id: n.id, title: n.title, body: n.body, audience: n.audience, expires_local: istLocal(n.expires_at) }} />
                   </li>
                 );
               })}
             </ol>
-          )}
+            </div>
+          ))}
         </section>
       </div>
     </>

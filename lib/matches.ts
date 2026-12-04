@@ -99,7 +99,7 @@ export async function publicUpdates() {
   const { data: ed } = await sb.from("editions").select("id").eq("is_current", true).maybeSingle();
   if (!ed) return [];
   const { data } = await sb.from("notifications").select("id,title,body,pinned,created_at,expires_at").eq("edition_id", ed.id).eq("audience", "public")
-    .order("pinned", { ascending: false }).order("created_at", { ascending: false }).limit(50);
+    .order("pinned", { ascending: false }).order("sort_at", { ascending: false }).limit(50);
   return (data ?? []) as { id: string; title: string; body: string; pinned: boolean; created_at: string; expires_at: string | null }[];
 }
 
