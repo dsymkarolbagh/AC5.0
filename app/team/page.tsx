@@ -11,6 +11,8 @@ import { signOut } from "@/app/(auth)/actions";
 import { markRead } from "./actions";
 import { LineupPicker, PlayerActions, PlayerForm, UploadDoc, type Player } from "./TeamForms";
 import { PushToggle } from "@/components/pwa/PushToggle";
+import Link from "next/link";
+import { PortalBrand } from "@/components/PortalBrand";
 
 export const metadata: Metadata = { title: "My team", robots: { index: false } };
 
@@ -244,10 +246,18 @@ async function TeamHome() {
 
 export default function TeamPage() {
   return (
+    <>
+    <header className="border-b-4 border-gold bg-navy">
+      <div className="mx-auto flex max-w-[1180px] items-center justify-between gap-3 px-4 py-3 sm:px-[5vw]">
+        <PortalBrand label="Team" />
+        <Link href="/fixtures" className="inline-flex min-h-11 items-center text-sm font-semibold text-paper">Fixtures</Link>
+      </div>
+    </header>
     <main id="main" className="paper min-h-[80vh] px-4 py-10 sm:px-[5vw]">
       <div className="mx-auto max-w-[1180px]">
         <Suspense fallback={<p className="text-muted">Loading…</p>}><TeamHome /></Suspense>
       </div>
     </main>
+    </>
   );
 }
