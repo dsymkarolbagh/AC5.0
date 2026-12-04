@@ -48,7 +48,12 @@ async function DocumentsContent({ searchParams }: PageProps<"/admin/documents">)
   const rows = (teams ?? []).map((t) => {
     const squad = squads.get(t.id) ?? [];
     const decl = declOf.get(t.id);
-    const missing = squad.filter((p) => !proofOf.has(p.id)).length + (decl ? 0 : 1) + Math.max(0, 6 - squad.length);
+    const short = Math.max(0, 6 - squad.length), noProof = squad.filter((p) => !proofOf.has(p.id)).length;
+    const missing = [
+      short && `${short} player${short === 1 ? "" : "s"}`,
+      noProof && `${noProof} ID proof${noProof === 1 ? "" : "s"}`,
+      !decl && "declaration",
+    ].filter(Boolean).join(" · ");
     const pending = squad.filter((p) => proofOf.get(p.id)?.status === "pending").length + (decl?.status === "pending" ? 1 : 0);
     const done = squad.length >= 6 && !!decl && decl.status === "verified" && squad.every((p) => p.status === "verified");
     return { t, squad, decl, missing, pending, done };
@@ -73,7 +78,7 @@ async function DocumentsContent({ searchParams }: PageProps<"/admin/documents">)
                 <td className="px-3 py-2">{squad.length}/8</td>
                 <td className="px-3 py-2">{squad.filter((p) => p.status === "verified").length}/{squad.length}</td>
                 <td className="px-3 py-2"><Badge s={decl?.status ?? "missing"} /></td>
-                <td className={`px-3 py-2 ${missing ? "font-bold text-red" : "text-muted"}`}>{missing || "—"}</td>
+                <td className={`px-3 py-2 whitespace-nowrap ${missing ? "font-bold text-red" : "text-muted"}`}>{missing || "—"}</td>
                 <td className="px-3 py-2">{pending ? <b>{pending}</b> : "—"}</td>
               </tr>
             ))}
