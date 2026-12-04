@@ -1,9 +1,11 @@
 import Link from "next/link";
-import { SETTINGS, waLink } from "@/lib/content";
+import { waLink } from "@/lib/content";
+import { getSettings } from "@/lib/data";
 import { CacMenu } from "@/components/CacMenu";
 
-export function Footer() {
-  const c = SETTINGS.contact;
+export async function Footer() {
+  const s = await getSettings();
+  const c = s.contact;
   return (
     <footer className="bg-navy px-4 pt-10 pb-28 text-[#C9D4E3] sm:px-[5vw] md:pb-12">
       <div className="mx-auto grid max-w-[1240px] gap-8 md:grid-cols-[1fr_auto]">
@@ -12,17 +14,17 @@ export function Footer() {
           <p className="m-0 mb-4 text-sm">{c.name} · {c.display}</p>
           <div className="flex flex-wrap gap-3">
             <a href={`tel:${c.phone}`} className="inline-flex min-h-12 items-center border-2 border-paper px-5 font-bold text-paper no-underline">Call</a>
-            <a href={waLink("Hi Shaun, I have a question about Augustine Championship 5.0")} target="_blank" rel="noopener" className="inline-flex min-h-12 items-center border-2 border-red bg-red px-5 font-bold text-paper no-underline">WhatsApp</a>
+            <a href={waLink(`Hi ${c.name.split(" ")[0]}, I have a question about Augustine Championship 5.0`, c.phone)} target="_blank" rel="noopener" className="inline-flex min-h-12 items-center border-2 border-red bg-red px-5 font-bold text-paper no-underline">WhatsApp</a>
           </div>
         </div>
         <nav aria-label="Footer" className="flex flex-wrap content-start gap-x-5 gap-y-2 text-sm">
           <Link href="/editions" className="text-paper">Editions 1.0 → 5.0</Link>
           <Link href="/updates" className="text-paper">Updates</Link>
-          <a href={SETTINGS.links.gallery} target="_blank" rel="noopener" className="text-paper">Photos &amp; videos</a>
+          <a href={s.links.gallery} target="_blank" rel="noopener" className="text-paper">Photos &amp; videos</a>
         </nav>
       </div>
       <div className="mx-auto mt-8 flex max-w-[1240px] items-center gap-2.5 text-sm">
-        Tech support by <CacMenu chip="CAC" height={36} up />
+        Tech support by <CacMenu links={s.links} chip="CAC" height={36} up />
       </div>
     </footer>
   );

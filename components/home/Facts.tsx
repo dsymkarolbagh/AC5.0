@@ -1,14 +1,13 @@
 "use client";
 import { useRef } from "react";
 import Link from "next/link";
-import { calendarUrl, currentEdition, fmtIST, SETTINGS, TEAMS, type Team } from "@/lib/content";
+import { calendarUrl, fmtIST, type Edition, type Team } from "@/lib/content";
 import { TeamCrest } from "@/components/TeamCrest";
 
 /** The fact boxes: date → Google Calendar, venue → Maps, teams → popup of the 16 places. */
-export function Facts() {
-  const e = currentEdition();
+export function Facts({ edition: e, teams, teamCap, calendarEndISO }: { edition: Edition; teams: Team[]; teamCap: number; calendarEndISO: string }) {
   const dlg = useRef<HTMLDialogElement>(null);
-  const cal = calendarUrl(e);
+  const cal = calendarUrl(e, calendarEndISO);
   const date = e.kickoffISO ? fmtIST(e.kickoffISO, { day: "numeric", month: "short", year: "numeric" }) : "Date TBA";
   const time = e.kickoffISO ? fmtIST(e.kickoffISO, { hour: "numeric", minute: "2-digit" }).toLowerCase() : "";
   const venueShort = e.venue?.split(" By ")[0] ?? "Venue TBA";
@@ -28,10 +27,10 @@ export function Facts() {
           </a>
         ) : <div><b>{venueShort}</b></div>}
         <button type="button" aria-haspopup="dialog" onClick={() => dlg.current?.showModal()}>
-          <b>{SETTINGS.teamCap} teams</b><small>4 groups · knockouts</small><i className="go" aria-hidden="true">See teams</i>
+          <b>{teamCap} teams</b><small>4 groups · knockouts</small><i className="go" aria-hidden="true">See teams</i>
         </button>
       </div>
-      <TeamsDialog ref={dlg} teams={TEAMS} cap={SETTINGS.teamCap} />
+      <TeamsDialog ref={dlg} teams={teams} cap={teamCap} />
     </>
   );
 }

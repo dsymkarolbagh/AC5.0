@@ -1,6 +1,6 @@
-/* Phase 1 content source. In phase 2 these values move into the Supabase
-   `editions` and `settings` tables; pages already read them only from here,
-   so the switch is a change to this file, not to the pages. */
+/* Built-in defaults and helpers. The live values come from the Supabase
+   `editions` and `settings` tables through lib/data.ts; these defaults are
+   used until Supabase is configured, and as a fallback if it is unreachable. */
 
 export type Edition = {
   number: string; // "5.0"
@@ -41,10 +41,17 @@ export const EDITIONS: Edition[] = [
 
 export const currentEdition = (): Edition => EDITIONS.find((e) => e.isCurrent) ?? EDITIONS[EDITIONS.length - 1];
 
+export type Settings = typeof SETTINGS;
+export type Links = Settings["links"];
+
 export const SETTINGS = {
   teamCap: 16,
+  registrationOpen: true,
   /** End time used only for the "add to calendar" link. */
   calendarEndISO: "2027-01-24T18:00:00+05:30",
+  twitchChannel: null as string | null,
+  upiId: null as string | null,
+  upiQrUrl: null as string | null,
   links: {
     acInstagram: "https://www.instagram.com/dsym_karol_bagh/",
     dsymInstagram: "https://www.instagram.com/dsym_karol_bagh/",
@@ -58,22 +65,21 @@ export const SETTINGS = {
     "Illustration style adapted from Lemo-Opuscar by Lemomo (LemoLab), Silkscreen Travel Poster, CC BY-NC 4.0; engine code MIT.",
 };
 
-/** Registered teams. Empty until real registrations arrive (phase 3 reads Supabase). */
+/** A registered team as shown publicly. */
 export type Team = { name: string; parish?: string; logo?: string; colours?: [string, string] };
-export const TEAMS: Team[] = [];
 
-export const waLink = (text: string) =>
-  `https://wa.me/${SETTINGS.contact.phone.replace(/\D/g, "")}?text=${encodeURIComponent(text)}`;
+export const waLink = (text: string, phone: string = SETTINGS.contact.phone) =>
+  `https://wa.me/${phone.replace(/\D/g, "")}?text=${encodeURIComponent(text)}`;
 
 const gcalStamp = (iso: string) =>
   new Date(iso).toLocaleString("sv-SE", { timeZone: "Asia/Kolkata" }).replace(/[-: ]/g, "").replace(/^(\d{8})(\d{6})$/, "$1T$2");
 
-export function calendarUrl(e: Edition): string | null {
+export function calendarUrl(e: Edition, endISO: string = SETTINGS.calendarEndISO): string | null {
   if (!e.kickoffISO) return null;
   const q = new URLSearchParams({
     action: "TEMPLATE",
     text: `Augustine Championship ${e.number}`,
-    dates: `${gcalStamp(e.kickoffISO)}/${gcalStamp(SETTINGS.calendarEndISO)}`,
+    dates: `${gcalStamp(e.kickoffISO)}/${gcalStamp(endISO)}`,
     ctz: "Asia/Kolkata",
     location: [e.venue?.replace(" By ", ", By "), e.venueArea].filter(Boolean).join(", "),
     details: "6-a-side youth football by DSYM Karol Bagh. Kick-off 9:00 am. Proceeds go to charity.",

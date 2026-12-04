@@ -2,24 +2,26 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
 import { notFound } from "next/navigation";
-import { EDITIONS, fmtIST } from "@/lib/content";
+import { fmtIST } from "@/lib/content";
+import { getEditions } from "@/lib/data";
 
-export function generateStaticParams() {
-  return EDITIONS.map((e) => ({ number: e.number }));
+export async function generateStaticParams() {
+  return (await getEditions()).map((e) => ({ number: e.number }));
 }
 
 export async function generateMetadata({ params }: PageProps<"/editions/[number]">): Promise<Metadata> {
   const { number } = await params;
-  const e = EDITIONS.find((x) => x.number === number);
+  const e = (await getEditions()).find((x) => x.number === number);
   return e ? { title: `Edition ${e.number}`, openGraph: { images: [e.banner] } } : {};
 }
 
 export default async function EditionPage({ params }: PageProps<"/editions/[number]">) {
   const { number } = await params;
-  const e = EDITIONS.find((x) => x.number === number);
+  const all = await getEditions();
+  const e = all.find((x) => x.number === number);
   if (!e) notFound();
-  const idx = EDITIONS.indexOf(e);
-  const prev = EDITIONS[idx - 1], next = EDITIONS[idx + 1];
+  const idx = all.indexOf(e);
+  const prev = all[idx - 1], next = all[idx + 1];
   const r = e.results;
   return (
     <div className="mx-auto grid max-w-[1240px] items-start gap-10 px-4 py-10 sm:px-[5vw] md:grid-cols-[minmax(0,420px)_1fr]">

@@ -2,12 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
 import { PageHead } from "@/components/site/PageHead";
-import { EDITIONS } from "@/lib/content";
+import { getEditions } from "@/lib/data";
 
 export const metadata: Metadata = { title: "Editions", description: "Augustine Championship, edition by edition: 1.0 → 5.0." };
 
-export default function EditionsPage() {
-  const list = [...EDITIONS].reverse();
+export default async function EditionsPage() {
+  const list = [...(await getEditions())].reverse();
   return (
     <>
       <PageHead kicker="1.0 → 5.0" title="Five editions. Still growing." />

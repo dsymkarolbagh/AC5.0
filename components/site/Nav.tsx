@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { SETTINGS } from "@/lib/content";
+import type { Links } from "@/lib/content";
 import { LogoLink } from "@/components/Logo";
 
 export const TABS = [
@@ -16,13 +16,13 @@ export const TABS = [
 const isActive = (path: string, href: string) => (href === "/" ? path === "/" : path.startsWith(href));
 
 /** Desktop top navbar (AC crest + DSYM logo). Hidden on small screens, where the bottom tab bar is used. */
-export function TopNav() {
+export function TopNav({ links }: { links: Links }) {
   const path = usePathname();
   return (
     <header className="sticky top-0 z-40 border-b-4 border-gold bg-navy">
       <div className="mx-auto flex max-w-[1240px] items-center gap-3 px-4 py-2 sm:px-[3vw]">
-        <LogoLink href={SETTINGS.links.acInstagram} src="/logos/ac-web.png" alt="Augustine Championship 5.0 on Instagram" chip="AC 5.0" height={44} />
-        <LogoLink href={SETTINGS.links.dsymInstagram} src="/logos/dsym-web.png" alt="DSYM Karol Bagh on Instagram" chip="DSYM" height={44} />
+        <LogoLink href={links.acInstagram} src="/logos/ac-web.png" alt="Augustine Championship 5.0 on Instagram" chip="AC 5.0" height={44} />
+        <LogoLink href={links.dsymInstagram} src="/logos/dsym-web.png" alt="DSYM Karol Bagh on Instagram" chip="DSYM" height={44} />
         <nav aria-label="Main" className="ml-auto hidden md:block">
           <ul className="flex gap-1">
             {[...TABS, { href: "/editions", label: "Editions" }].map((t) => (
@@ -53,6 +53,7 @@ export function BottomTabs() {
     io.observe(story);
     return () => io.disconnect();
   }, [path]);
+  if (["/admin", "/team", "/login", "/account"].some((p) => path.startsWith(p))) return null;
   return (
     <nav aria-label="Tabs" className={`fixed inset-x-0 bottom-0 z-40 border-t-4 border-gold bg-navy pb-[env(safe-area-inset-bottom)] transition-transform md:hidden ${hidden ? "translate-y-full" : ""}`} aria-hidden={hidden || undefined} inert={hidden || undefined}>
       <ul className="grid grid-cols-5">

@@ -1,12 +1,12 @@
 "use client";
 import { useEffect, useRef } from "react";
-import { SETTINGS } from "@/lib/content";
+import type { Links } from "@/lib/content";
 import { LogoLink } from "@/components/Logo";
 import { CacMenu } from "@/components/CacMenu";
 import { mountStory } from "./engine";
 
 /** The animated screen-print story (ported from story-intro.html). Client-only: canvas + requestAnimationFrame. */
-export default function StoryIntro({ skipTo = "site" }: { skipTo?: string }) {
+export default function StoryIntro({ links, skipTo = "site" }: { links: Links; skipTo?: string }) {
   const story = useRef<HTMLElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const play = useRef<HTMLButtonElement>(null);
@@ -27,9 +27,9 @@ export default function StoryIntro({ skipTo = "site" }: { skipTo?: string }) {
       <div id="stage">
         <canvas ref={canvas} aria-hidden="true" />
         <div className="brand" aria-label="Organisers">
-          <LogoLink href={SETTINGS.links.acInstagram} src="/logos/ac-web.png" alt="Augustine Championship 5.0 on Instagram" chip="AC 5.0" />
-          <LogoLink href={SETTINGS.links.dsymInstagram} src="/logos/dsym-web.png" alt="DSYM Karol Bagh on Instagram" chip="DSYM KAROL BAGH" />
-          <CacMenu className="cac" chip="TECH: CAC" />
+          <LogoLink href={links.acInstagram} src="/logos/ac-web.png" alt="Augustine Championship 5.0 on Instagram" chip="AC 5.0" />
+          <LogoLink href={links.dsymInstagram} src="/logos/dsym-web.png" alt="DSYM Karol Bagh on Instagram" chip="DSYM KAROL BAGH" />
+          <CacMenu links={links} className="cac" chip="TECH: CAC" />
         </div>
         <div className="ctl">
           <button ref={play} type="button" aria-label="Pause story">❚❚</button>

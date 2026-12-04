@@ -1,10 +1,10 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { SETTINGS } from "@/lib/content";
+import type { Links } from "@/lib/content";
 import { LogoImg } from "./Logo";
 
 /** CAC logo: clicking it offers Website or Instagram. */
-export function CacMenu({ chip = "CAC", height, up = false, className = "" }: { chip?: string; height?: number; up?: boolean; className?: string }) {
+export function CacMenu({ links, chip = "CAC", height, up = false, className = "" }: { links: Pick<Links, "cacWebsite" | "cacInstagram">; chip?: string; height?: number; up?: boolean; className?: string }) {
   const [open, setOpen] = useState(false);
   const wrap = useRef<HTMLSpanElement>(null);
   const btn = useRef<HTMLButtonElement>(null);
@@ -27,8 +27,8 @@ export function CacMenu({ chip = "CAC", height, up = false, className = "" }: { 
       </button>
       {open && (
         <span className={`cacpop${up ? " up" : ""}`} role="menu">
-          <a ref={first} role="menuitem" href={SETTINGS.links.cacWebsite} target="_blank" rel="noopener" onClick={() => setOpen(false)}>Website</a>
-          <a role="menuitem" href={SETTINGS.links.cacInstagram} target="_blank" rel="noopener" onClick={() => setOpen(false)}>Instagram</a>
+          <a ref={first} role="menuitem" href={links.cacWebsite} target="_blank" rel="noopener" onClick={() => setOpen(false)}>Website</a>
+          <a role="menuitem" href={links.cacInstagram} target="_blank" rel="noopener" onClick={() => setOpen(false)}>Instagram</a>
         </span>
       )}
     </span>

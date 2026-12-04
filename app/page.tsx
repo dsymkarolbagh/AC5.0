@@ -1,24 +1,27 @@
 import Link from "next/link";
 import StoryIntro from "@/components/story/StoryIntro";
 import { TopNav } from "@/components/site/Nav";
+import { Footer } from "@/components/site/Footer";
 import { Facts } from "@/components/home/Facts";
 import { Countdown } from "@/components/home/Countdown";
 import { LogoLink } from "@/components/Logo";
-import { currentEdition, SETTINGS, waLink } from "@/lib/content";
+import { waLink } from "@/lib/content";
+import { getCurrentEdition, getSettings, getTeams } from "@/lib/data";
 
-export default function Home() {
-  const e = currentEdition();
+export default async function Home() {
+  const [e, s, teams] = await Promise.all([getCurrentEdition(), getSettings(), getTeams()]);
+  const first = s.contact.name.split(" ")[0];
   return (
     <>
-      <StoryIntro skipTo="site" />
-      <TopNav />
+      <StoryIntro links={s.links} skipTo="site" />
+      <TopNav links={s.links} />
       <main id="main">
         {/* hero: as on story-intro.html */}
         <section id="site" className="scroll-mt-16 bg-navy px-4 py-[clamp(40px,7vw,96px)] sm:px-[5vw]">
           <div className="mx-auto max-w-[1240px]">
             <div className="mb-[18px] flex items-center gap-3.5">
-              <LogoLink href={SETTINGS.links.acInstagram} src="/logos/ac-web.png" alt="Augustine Championship 5.0 on Instagram" chip="AC 5.0" height={64} />
-              <LogoLink href={SETTINGS.links.dsymInstagram} src="/logos/dsym-web.png" alt="DSYM Karol Bagh on Instagram" chip="DSYM KAROL BAGH" height={64} />
+              <LogoLink href={s.links.acInstagram} src="/logos/ac-web.png" alt="Augustine Championship 5.0 on Instagram" chip="AC 5.0" height={64} />
+              <LogoLink href={s.links.dsymInstagram} src="/logos/dsym-web.png" alt="DSYM Karol Bagh on Instagram" chip="DSYM KAROL BAGH" height={64} />
             </div>
             <h1 className="m-0 mb-3.5 font-display text-[clamp(44px,8vw,96px)] leading-[.95] font-black text-balance text-paper">
               Augustine Championship <span className="text-gold">{e.number}</span>
@@ -26,11 +29,11 @@ export default function Home() {
             <p className="m-0 mb-7 max-w-[60ch] text-[clamp(17px,2vw,20px)] text-[#C9D4E3]">
               {e.tagline} Sixteen youth teams from parishes across Delhi, one day of 6-a-side football, and every rupee the tournament raises goes to charity.
             </p>
-            <div className="mb-7"><Facts /></div>
+            <div className="mb-7"><Facts edition={e} teams={teams} teamCap={s.teamCap} calendarEndISO={s.calendarEndISO} /></div>
             <div className="flex flex-wrap gap-3">
               <Link href="/register" className="inline-flex min-h-12 items-center border-2 border-red bg-red px-[22px] py-3 font-bold text-paper no-underline">Register your team</Link>
-              <a href={waLink("Hi Shaun, I'd like to support Augustine Championship 5.0")} target="_blank" rel="noopener" className="inline-flex min-h-12 items-center border-2 border-paper px-[22px] py-3 font-bold text-paper no-underline">
-                Sponsor or donate · {SETTINGS.contact.display}
+              <a href={waLink(`Hi ${first}, I'd like to support Augustine Championship ${e.number}`, s.contact.phone)} target="_blank" rel="noopener" className="inline-flex min-h-12 items-center border-2 border-paper px-[22px] py-3 font-bold text-paper no-underline">
+                Sponsor or donate · {s.contact.display}
               </a>
             </div>
           </div>
@@ -87,7 +90,7 @@ export default function Home() {
                 <li key={c.t} className="flex flex-col border-2 border-paper bg-navy-2 p-5 shadow-[4px_4px_0_var(--red)]">
                   <h3 className="m-0 mb-2 font-display text-3xl font-black text-gold">{c.t}</h3>
                   <p className="m-0 mb-5 flex-1 text-[#C9D4E3]">{c.d}</p>
-                  <a href={waLink(c.m)} target="_blank" rel="noopener" className="inline-flex min-h-12 items-center justify-center bg-red px-4 font-bold text-paper no-underline">WhatsApp {SETTINGS.contact.name.split(" ")[0]}</a>
+                  <a href={waLink(c.m.replace("Shaun", first), s.contact.phone)} target="_blank" rel="noopener" className="inline-flex min-h-12 items-center justify-center bg-red px-4 font-bold text-paper no-underline">WhatsApp {first}</a>
                 </li>
               ))}
             </ul>
@@ -102,12 +105,13 @@ export default function Home() {
               <p className="m-0 text-muted">Every edition, from 1.0 to today.</p>
             </div>
             <div className="flex flex-wrap gap-3">
-              <a href={SETTINGS.links.gallery} target="_blank" rel="noopener" className="inline-flex min-h-12 items-center border-2 border-navy bg-navy px-5 font-bold text-paper no-underline shadow-[4px_4px_0_var(--red)]">Open the gallery ↗</a>
+              <a href={s.links.gallery} target="_blank" rel="noopener" className="inline-flex min-h-12 items-center border-2 border-navy bg-navy px-5 font-bold text-paper no-underline shadow-[4px_4px_0_var(--red)]">Open the gallery ↗</a>
               <Link href="/editions" className="inline-flex min-h-12 items-center border-2 border-navy px-5 font-bold text-navy no-underline">Editions 1.0 → 5.0</Link>
             </div>
           </div>
         </section>
       </main>
+      <Footer />
     </>
   );
 }

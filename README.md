@@ -11,9 +11,50 @@ npm run dev
 
 Open http://localhost:3000.
 
+## Set up Supabase (free)
+
+1. Create a project at https://supabase.com (region: Mumbai). Keep the database password somewhere safe.
+2. **Keys:** Project Settings → API Keys. Copy `.env.example` to `.env.local` and fill in:
+   - `NEXT_PUBLIC_SUPABASE_URL` (Project URL)
+   - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (publishable key, or the legacy `anon` key)
+   - `SUPABASE_SECRET_KEY` (secret key, or the legacy `service_role` key). Never share it or put it in a `NEXT_PUBLIC_` variable.
+3. **Turn off public sign-up:** Authentication → Sign In / Providers → Email: untick *Allow new users to sign up*. Leave *Confirm email* as it is.
+4. **Create the schema:** SQL Editor → New query → paste `supabase/migrations/0001_init.sql` → Run. Then the same for `supabase/migrations/0002_demo.sql`.
+5. **Create the 3 admin users:** Authentication → Users → Add user → *Create new user*, once each for `super@ac.com`, `score@ac.com`, `form@ac.com`. Set a strong password and tick **Auto Confirm User**. No email is sent; these are not real inboxes.
+6. **Seed:** SQL Editor → paste `supabase/seed.sql` → Run. This adds settings, the editions 1.0 → 5.0, groups A–D and the three admin roles. It adds **no teams**.
+7. Restart `npm run dev` and sign in at `/login` as `super@ac.com`.
+
+### Admin passwords
+
+- There is no "forgot password" for admins. The Super Admin resets anyone's password in **Admin → Users**; the new one is shown once and the person must choose their own at next sign-in.
+- To reset the **Super Admin's own** password (it isn't a real inbox, so recovery emails can't work): Supabase → SQL Editor → run, with your new password:
+
+  ```sql
+  update auth.users set encrypted_password = extensions.crypt('NEW-PASSWORD-HERE', extensions.gen_salt('bf'))
+  where email = 'super@ac.com';
+  ```
+
+### Demo data (dry runs only)
+
+`supabase/seed_demo.sql` adds 16 "DEMO Team" teams with 8 players each, all 31 matches and 8 results. Set `DEMO_MODE=true` while it's loaded. A red DEMO MODE banner shows on every page until the Super Admin presses **Wipe all demo data** on the admin overview. The script refuses to run once real teams exist.
+
+## Who can do what
+
+| Role | Login | Can |
+|---|---|---|
+| Super Admin | super@ac.com | Everything, incl. settings, users, reordering the schedule, audit log |
+| Score Admin | score@ac.com | Match Control: start/end, scores, cards, penalties, delays. No registrations or documents |
+| Form Admin | form@ac.com | Registrations, payments, documents, players, manager logins, desk |
+| Team Manager | team-&lt;slug&gt; | Own team only |
+
+Rules are enforced in the database (row-level security and triggers), not only in the app: squad max 8 with max 2 guests, roster lock, only the Super Admin can reorder matches, live/finished matches can't move, a knockout can't be placed before its feeder matches, no penalties in group matches, lineups of exactly 6 starters with 1 GK + up to 2 subs locking 15 minutes before kick-off. Standings (points → GD → goals → head-to-head → coin toss) and leaderboards are SQL views computed from results.
+
 ## Where things live
 
-- `lib/content.ts`: edition, venue, dates, links and contact (moves to Supabase in phase 2)
+- `supabase/`: database schema (`migrations/`), production seed, demo seed
+- `lib/data.ts`: public data from Supabase (cached for a minute), falling back to `lib/content.ts` until Supabase is set up
+- `lib/auth.ts`, `proxy.ts`: sign-in, roles, session refresh
+- `app/admin`: admin area (tabs depend on role); `app/team`: team manager area
 - `components/story/config.js`: story intro text, chapters, shop signs, banners, palettes, photos
 - `components/story/engine.js`: story intro drawing code (ported from `story-intro.html`)
 - `public/logos`, `public/photos`, `public/banners`: web images

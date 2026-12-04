@@ -1,7 +1,8 @@
 import type { Metadata, Viewport } from "next";
+import { Suspense } from "react";
 import "./globals.css";
 import { BottomTabs } from "@/components/site/Nav";
-import { Footer } from "@/components/site/Footer";
+import { DemoBanner } from "@/components/site/DemoBanner";
 import { SETTINGS } from "@/lib/content";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000");
@@ -29,8 +30,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body>
         <a href="#main" className="sr-only-x focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-gold focus:p-3 focus:text-navy">Skip to content</a>
+        <Suspense><DemoBanner /></Suspense>
         {children}
-        <Footer />
         <BottomTabs />
       </body>
     </html>
