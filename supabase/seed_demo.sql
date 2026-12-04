@@ -61,6 +61,7 @@ begin
   -- first 8 results, with starting lineups (for clean sheets) and goal events
   for m in select * from matches where edition_id = ed and is_demo and slot_no <= 8 order by slot_no loop
     hs := (m.slot_no * 7) % 4; aws := (m.slot_no * 5) % 3;
+    update matches set status = 'live', started_at = kickoff_at where id = m.id;  -- goals can only be added to a started match
     for t in select unnest(array[m.home_team_id, m.away_team_id]) loop
       insert into lineups (match_id, team_id, player_id, role, is_gk)
       select m.id, t, pl.id, case when pl.jersey_no <= 6 then 'starter' else 'sub' end::lineup_role, pl.jersey_no = 1
@@ -75,7 +76,7 @@ begin
       select id into p from players where team_id = m.away_team_id and jersey_no = 6;
       insert into match_events (match_id, team_id, player_id, kind, minute) values (m.id, m.away_team_id, p, 'goal', 4 + i * 3);
     end loop;
-    update matches set home_score = hs, away_score = aws, status = 'confirmed',
-      started_at = kickoff_at, ended_at = kickoff_at + interval '15 minutes' where id = m.id;
+    -- scores come from the goal events above
+    update matches set status = 'confirmed', ended_at = kickoff_at + interval '15 minutes' where id = m.id;
   end loop;
 end $$;

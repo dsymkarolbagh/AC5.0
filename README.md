@@ -19,7 +19,7 @@ Open http://localhost:3000.
    - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (publishable key, or the legacy `anon` key)
    - `SUPABASE_SECRET_KEY` (secret key, or the legacy `service_role` key). Never share it or put it in a `NEXT_PUBLIC_` variable.
 3. **Turn off public sign-up:** Authentication → Sign In / Providers → Email: untick *Allow new users to sign up*. Leave *Confirm email* as it is.
-4. **Create the schema:** SQL Editor → New query → paste `supabase/migrations/0001_init.sql` → Run. Then the same, in order, for `0002_demo.sql`, `0003_service_role_grants.sql`, `0004_registration.sql` and `0005_team_portal.sql` (0004 also creates the Storage buckets `team-logos`, public, and `team-files`, private).
+4. **Create the schema:** SQL Editor → New query → paste `supabase/migrations/0001_init.sql` → Run. Then the same, in order, for `0002_demo.sql`, `0003_service_role_grants.sql`, `0004_registration.sql`, `0005_team_portal.sql` and `0006_match_day.sql` (0004 also creates the Storage buckets `team-logos`, public, and `team-files`, private).
 5. **Create the 3 admin users:** Authentication → Users → Add user → *Create new user*, once each for `super@ac.com`, `score@ac.com`, `form@ac.com`. Set a strong password and tick **Auto Confirm User**. No email is sent; these are not real inboxes.
 6. **Seed:** SQL Editor → paste `supabase/seed.sql` → Run. This adds settings, the editions 1.0 → 5.0, groups A–D and the three admin roles. It adds **no teams**.
 7. Restart `npm run dev` and sign in at `/login` as `super@ac.com`.
@@ -59,7 +59,15 @@ After the advance is verified, the manager signs in with `team-<slug>` and picks
 
 **Admin → Documents & players** (Form/Super Admin): an overview of what each team is missing, and Verify / Reject (with a reason) for every proof and declaration. Verifying a proof verifies the player.
 
-## Google Drive folders (optional, free)
+## Match day (Phase 5)
+
+1. **Groups & draw** (Super Admin): once 16 teams have a verified advance, press *Random draw* (teams from the same parish are kept apart; you can override by hand) and *Save draw*.
+2. **Schedule** (Super Admin): set first kick-off, changeover, half-time, penalty buffer and breaks; the feasibility bar shows the projected final whistle against the 20:00 target, 21:00 limit and 22:00 booking end. *Generate 31 matches*: no team plays back-to-back.
+   - Reorder by dragging, ▲/▼, *Move to…* or *Swap…*, then *Save new order*. Times belong to the slots. Live/finished matches are locked and a knockout can never come before its feeders (the database refuses it). Managers whose time changed get a message. *Undo last reorder* restores the previous order.
+   - *Delay…* (Score or Super Admin): +5/+10/+15/+30/custom shifts that match and every later one, posts one public update and shows the old time struck through on Fixtures. Negative numbers bring matches forward (never earlier than planned).
+3. **Match Control** (Score/Super Admin, phone-friendly): Start → (knockouts: Half-time → Second half) → End → Confirm. Goals (scorer + optional assist), own goals and cards from the lineup; Undo removes an event. Scores always come from the goals. A drawn knockout asks for the shootout score; shootout goals never count for the Golden Boot or GD. Starting late offers to shift later matches. Teams that missed the lineup lock get their last lineup copied; unpaid balances are flagged.
+4. Confirming results updates the tables, fills the quarter-finals once a group is complete (teams still level after head-to-head: record the coin toss under Groups & draw) and moves knockout winners on. Public **Fixtures** and **Tables** (groups, bracket, Golden Boot, assists, Golden Glove) update live.
+ (optional, free)
 
 Each team gets a folder `<Team> – <Parish>` with `00 Logo`, `01 Payment`, `02 Declaration`, `03 Player Proofs` inside the parent folder. A Google service account can't do this (it has no Drive storage), so a small Apps Script runs as you:
 
