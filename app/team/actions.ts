@@ -181,3 +181,33 @@ export async function signDeclaration(_: TeamState, fd: FormData): Promise<TeamS
   refresh();
   return { ok: "Declaration signed and sent. The organisers will check it." };
 }
+
+/** Team Manager: replace the team logo (cropped to a square in the browser). Public pages update straight away. */
+export async function changeLogo(fd: FormData): Promise<TeamState> {
+  const me = await requireRole("team_manager");
+  const logo = fd.get("logo");
+  if (!(logo instanceof File) || logo.size === 0) return { error: "Choose an image." };
+  if (logo.size > 2 * MB || !/^image\/(webp|png|jpeg)$/.test(logo.type)) return { error: "The logo must be an image under 2 MB." };
+  const admin = supabaseAdmin();
+  const { data: team } = await admin.from("teams").select("id,name,status").eq("id", me.teamId!).single();
+  if (!team || !["registered", "active"].includes(team.status)) return { error: "Your team is not active." };
+  const ext = logo.type === "image/png" ? "png" : logo.type === "image/jpeg" ? "jpg" : "webp";
+  const path = `${team.id}-${crypto.randomUUID().slice(0, 8)}.${ext}`;
+  const up = await admin.storage.from("team-logos").upload(path, logo, { contentType: logo.type });
+  if (up.error) { console.error(up.error); return { error: "Could not save the logo. Please try again." }; }
+  const url = admin.storage.from("team-logos").getPublicUrl(path).data.publicUrl;
+  const { error } = await admin.from("teams").update({ logo_url: url }).eq("id", team.id);
+  if (error) { await admin.storage.from("team-logos").remove([path]); return { error: "Could not save the logo. Please try again." }; }
+  await admin.from("audit_log").insert({ actor: me.id, action: "change_logo", entity: "teams", entity_id: team.id, after: { logo_url: url } });
+  if (driveEnabled()) {
+    after(async () => {
+      try {
+        const { data: r } = await admin.from("registrations").select("drive_folder_id").eq("team_id", team.id).maybeSingle();
+        if (r?.drive_folder_id) await uploadToDrive(r.drive_folder_id, "00 Logo", driveName(team.name, "LOGO", ext), logo);
+      } catch (e) { console.error("Drive upload", e); }
+    });
+  }
+  updateTag(SITE_TAG);
+  refresh();
+  return { ok: "Logo updated." };
+}

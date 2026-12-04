@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { LogoChanger } from "./LogoChanger";
 import { DeclarationForm } from "./Declaration";
 import { Suspense } from "react";
 import { requireRole } from "@/lib/auth";
@@ -112,8 +113,7 @@ async function TeamHome() {
   return (
     <>
       <div className="mb-6 flex flex-wrap items-center gap-4">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        {team.logo_url && <img src={team.logo_url} alt="" width={72} height={72} className="size-[72px] border-2 border-navy bg-paper object-cover" />}
+        <LogoChanger url={team.logo_url} name={team.name} />
         <div className="min-w-0 flex-1">
           <h1 className="m-0 font-display text-[clamp(36px,7vw,64px)] leading-none font-black text-navy uppercase misreg">{team.name}</h1>
           <p className="m-0 mt-1 text-muted">{team.parish} · Team Manager</p>

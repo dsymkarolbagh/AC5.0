@@ -50,6 +50,7 @@ Open http://localhost:3000.
 
 After the advance is verified, the manager signs in with `team-<slug>` and picks a new password. Their page has:
 
+- **Team logo:** tap the logo at the top of the team page to pick a new image, crop it to a square and save; Fixtures, Tables and the home page update straight away.
 - **Checklist:** advance paid · parish declaration · player proofs · balance paid · lineup for the next match.
 - **Squad:** up to 8 players (name, unique number, position, guest from another parish: max 2), each with a Christian proof (baptism certificate or parish ID; photo or PDF, compressed on the phone). Badges: Being checked · Verified · Rejected with the reason. Editing a player's name or guest status, or uploading a new proof, sends them back for checking.
 - **Parish declaration, signed online:** the manager hands the phone to the parish priest, who enters their name and phone number (with country code) and signs with a finger. The app saves a one-page signed declaration listing the squad as the team's declaration document; the Form Admin sees the priest's name and a tap-to-call number, and a warning if the squad changed after signing (the manager is asked to get it signed again). Needs `0009_online_declaration.sql`.
