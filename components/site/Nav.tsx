@@ -25,7 +25,7 @@ export function TopNav({ links }: { links: Links }) {
         <LogoLink href={links.dsymInstagram} src="/logos/dsym-web.png" alt="DSYM Karol Bagh on Instagram" chip="DSYM" height={44} />
         <nav aria-label="Main" className="ml-auto hidden md:block">
           <ul className="flex gap-1">
-            {[...TABS, { href: "/editions", label: "Editions" }].map((t) => (
+            {TABS.map((t) => (
               <li key={t.href}>
                 <Link href={t.href} aria-current={isActive(path, t.href) ? "page" : undefined}
                   className={`flex min-h-11 items-center px-3 font-semibold no-underline ${isActive(path, t.href) ? "bg-red text-paper" : "text-paper hover:bg-navy-2"}`}>

@@ -19,7 +19,7 @@ Open http://localhost:3000.
    - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (publishable key, or the legacy `anon` key)
    - `SUPABASE_SECRET_KEY` (secret key, or the legacy `service_role` key). Never share it or put it in a `NEXT_PUBLIC_` variable.
 3. **Turn off public sign-up:** Authentication → Sign In / Providers → Email: untick *Allow new users to sign up*. Leave *Confirm email* as it is.
-4. **Create the schema:** SQL Editor → New query → paste `supabase/migrations/0001_init.sql` → Run. Then the same for `supabase/migrations/0002_demo.sql`.
+4. **Create the schema:** SQL Editor → New query → paste `supabase/migrations/0001_init.sql` → Run. Then the same, in order, for `0002_demo.sql`, `0003_service_role_grants.sql` and `0004_registration.sql` (0004 also creates the Storage buckets `team-logos`, public, and `team-files`, private).
 5. **Create the 3 admin users:** Authentication → Users → Add user → *Create new user*, once each for `super@ac.com`, `score@ac.com`, `form@ac.com`. Set a strong password and tick **Auto Confirm User**. No email is sent; these are not real inboxes.
 6. **Seed:** SQL Editor → paste `supabase/seed.sql` → Run. This adds settings, the editions 1.0 → 5.0, groups A–D and the three admin roles. It adds **no teams**.
 7. Restart `npm run dev` and sign in at `/login` as `super@ac.com`.
@@ -38,6 +38,26 @@ Open http://localhost:3000.
 
 `supabase/seed_demo.sql` adds 16 "DEMO Team" teams with 8 players each, all 31 matches and 8 results. Set `DEMO_MODE=true` while it's loaded. A red DEMO MODE banner shows on every page until the Super Admin presses **Wipe all demo data** on the admin overview. The script refuses to run once real teams exist.
 
+## Registration and payments
+
+- `/register` takes the team, contact, logo (cropped to a square) and the ₹1,000 advance screenshot + UPI reference. Places go first come, first served by server time, inside one database transaction, so a 17th team can never get in: once all places are taken the page becomes **Join the waitlist**.
+- Set the real **UPI ID** and **QR image URL** in Admin → Settings before launch.
+- **Admin → Registrations** (Form/Super Admin): check each UPI reference against the bank app, then **Verify advance & issue login**. That creates the Team Manager login (`team-<slug>`), shown once with *Send via WhatsApp* and *Send via email* buttons; the manager picks a new password at first sign-in. Logins are never issued before the advance is verified.
+- The Super Admin can **withdraw/reject** a team (reason required; frees the place and deletes its login) and **promote** the next team from the waitlist, with a WhatsApp invite to pay.
+- Spam protection: a hidden honeypot field and at most 5 registrations per connection per hour.
+
+## Google Drive folders (optional, free)
+
+Each team gets a folder `<Team> – <Parish>` with `00 Logo`, `01 Payment`, `02 Declaration`, `03 Player Proofs` inside the parent folder. A Google service account can't do this (it has no Drive storage), so a small Apps Script runs as you:
+
+1. Open https://script.google.com while signed in as the Drive owner → **New project**. Paste `apps-script/Code.gs` over the sample code. Save.
+2. **Project Settings** (gear) → **Script properties** → add `APPS_SCRIPT_SECRET` with a long random value (for example the output of `openssl rand -hex 24`).
+3. **Deploy → New deployment** → type **Web app** → *Execute as:* **Me** → *Who has access:* **Anyone** → Deploy → allow access. Copy the web app URL.
+4. Put `APPS_SCRIPT_URL` (that URL), `APPS_SCRIPT_SECRET` (same value) and `DRIVE_PARENT_FOLDER_ID` in `.env.local` and in Vercel.
+5. After editing `Code.gs` later: **Deploy → Manage deployments → Edit → New version**, so the same URL keeps working.
+
+Without these variables everything still works: logos and payment screenshots stay in Supabase Storage (screenshots are private and only reachable through short-lived admin links). Drive stays private; document links never appear on public pages.
+
 ## Who can do what
 
 | Role | Login | Can |
@@ -54,6 +74,8 @@ Rules are enforced in the database (row-level security and triggers), not only i
 - `supabase/`: database schema (`migrations/`), production seed, demo seed
 - `lib/data.ts`: public data from Supabase (cached for a minute), falling back to `lib/content.ts` until Supabase is set up
 - `lib/auth.ts`, `proxy.ts`: sign-in, roles, session refresh
+- `app/(main)/register`: registration form; `app/admin/registrations`: payment checks, logins, waitlist
+- `apps-script/Code.gs`: Google Drive helper
 - `app/admin`: admin area (tabs depend on role); `app/team`: team manager area
 - `components/story/config.js`: story intro text, chapters, shop signs, banners, palettes, photos
 - `components/story/engine.js`: story intro drawing code (ported from `story-intro.html`)

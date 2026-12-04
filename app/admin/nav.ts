@@ -3,7 +3,7 @@ import type { Role } from "@/lib/auth";
 /** Admin tabs and who sees them. Sections still to come show what they will hold. */
 export const SECTIONS: { slug: string; label: string; roles: Role[]; phase?: number; blurb: string }[] = [
   { slug: "", label: "Overview", roles: ["super_admin", "score_admin", "form_admin"], blurb: "" },
-  { slug: "registrations", label: "Registrations", roles: ["super_admin", "form_admin"], phase: 3, blurb: "Registration order, logos, payment screenshots, verify or reject, issue manager logins, waitlist." },
+  { slug: "registrations", label: "Registrations", roles: ["super_admin", "form_admin"], blurb: "Registration order, logos, payment screenshots, verify or reject, issue manager logins, waitlist." },
   { slug: "desk", label: "Match-day desk", roles: ["super_admin", "form_admin"], phase: 6, blurb: "Balance received, refreshments collected and documents complete for each team, one tap each." },
   { slug: "documents", label: "Documents & players", roles: ["super_admin", "form_admin"], phase: 4, blurb: "Which players and documents are still missing or waiting for review." },
   { slug: "draw", label: "Groups & draw", roles: ["super_admin"], phase: 5, blurb: "Manual or animated random draw of verified teams into groups A–D." },

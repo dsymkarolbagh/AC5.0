@@ -69,31 +69,8 @@ export default async function Home() {
             </div>
             <figure className="m-0 border-2 border-navy bg-paper-2 p-2 shadow-print">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={e.banner} alt={`Augustine Championship ${e.number} poster`} width={900} height={1284} loading="lazy" className="block h-auto w-full" />
+              <img src="/banners/AC-5.0-home-poster.png" alt={`Augustine Championship ${e.number} poster`} width={900} height={1284} loading="lazy" className="block h-auto w-full" />
             </figure>
-          </div>
-        </section>
-
-        {/* community & charity */}
-        <section aria-labelledby="charityH" className="bg-navy px-4 py-14 sm:px-[5vw]">
-          <div className="mx-auto max-w-[1240px]">
-            <h2 id="charityH" className="m-0 mb-3 font-display text-[clamp(32px,5vw,56px)] leading-none font-black text-paper uppercase">Give with purpose</h2>
-            <p className="m-0 mb-8 max-w-[60ch] text-[#C9D4E3]">
-              {e.charityCause ? <>This year the tournament supports <b className="text-gold">{e.charityCause}</b>.</> : <>What the tournament raises goes to charity. This year&apos;s cause will be announced soon.</>}
-            </p>
-            <ul className="grid list-none gap-4 p-0 md:grid-cols-3">
-              {[
-                { t: "Attend & cheer", d: "Come to ClayGrounds on match day and back the parish teams.", m: "Hi Shaun, I'd like to come and cheer at Augustine Championship 5.0. Could you share the details?" },
-                { t: "Sponsor the event", d: "Put your business behind a day of youth football in Delhi.", m: "Hi Shaun, I'd like to sponsor Augustine Championship 5.0." },
-                { t: "Contribute to the charity", d: "Give directly to this year's cause.", m: "Hi Shaun, I'd like to contribute to the Augustine Championship 5.0 charity." },
-              ].map((c) => (
-                <li key={c.t} className="flex flex-col border-2 border-paper bg-navy-2 p-5 shadow-[4px_4px_0_var(--red)]">
-                  <h3 className="m-0 mb-2 font-display text-3xl font-black text-gold">{c.t}</h3>
-                  <p className="m-0 mb-5 flex-1 text-[#C9D4E3]">{c.d}</p>
-                  <a href={waLink(c.m.replace("Shaun", first), s.contact.phone)} target="_blank" rel="noopener" className="inline-flex min-h-12 items-center justify-center bg-red px-4 font-bold text-paper no-underline">WhatsApp {first}</a>
-                </li>
-              ))}
-            </ul>
           </div>
         </section>
 
@@ -102,11 +79,10 @@ export default async function Home() {
           <div className="mx-auto flex max-w-[1240px] flex-wrap items-end justify-between gap-6">
             <div>
               <h2 id="galH" className="m-0 mb-2 font-display text-[clamp(32px,5vw,56px)] leading-none font-black uppercase">Match photos &amp; videos</h2>
-              <p className="m-0 text-muted">Every edition, from 1.0 to today.</p>
+              <p className="m-0 text-muted">From the pitch at ClayGrounds.</p>
             </div>
             <div className="flex flex-wrap gap-3">
               <a href={s.links.gallery} target="_blank" rel="noopener" className="inline-flex min-h-12 items-center border-2 border-navy bg-navy px-5 font-bold text-paper no-underline shadow-[4px_4px_0_var(--red)]">Open the gallery ↗</a>
-              <Link href="/editions" className="inline-flex min-h-12 items-center border-2 border-navy px-5 font-bold text-navy no-underline">Editions 1.0 → 5.0</Link>
             </div>
           </div>
         </section>

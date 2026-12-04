@@ -81,3 +81,19 @@ export async function getDemoMode(): Promise<boolean> {
   const { data } = await supabasePublic().rpc("demo_data_exists");
   return data === true;
 }
+
+export type SlotStatus = { taken: number; cap: number; waiting: number; open: boolean };
+
+/** Places taken this edition, the cap and the waitlist length. The register page also refreshes it live. */
+export async function getSlotStatus(): Promise<SlotStatus> {
+  "use cache";
+  cacheTag(SITE_TAG);
+  cacheLife("minutes");
+  const s = await getSettings();
+  const fallback = { taken: 0, cap: s.teamCap, waiting: 0, open: s.registrationOpen };
+  if (!hasSupabase()) return fallback;
+  const { data: ed } = await supabasePublic().from("editions").select("id").eq("is_current", true).maybeSingle();
+  if (!ed) return fallback;
+  const { data } = await supabasePublic().from("public_slot_status").select("taken,cap,waiting").eq("edition_id", ed.id).maybeSingle();
+  return data ? { ...data, open: s.registrationOpen } : fallback;
+}

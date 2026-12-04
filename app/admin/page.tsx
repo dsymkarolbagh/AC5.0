@@ -9,7 +9,8 @@ async function AdminHomeContent() {
   const me = await requireRole("super_admin", "score_admin", "form_admin");
   const sb = await supabaseServer();
   const [{ data: slot }, { data: demo }] = await Promise.all([
-    sb.from("public_slot_status").select("taken,cap,waiting").limit(1).maybeSingle(),
+    sb.from("editions").select("id").eq("is_current", true).maybeSingle()
+      .then(({ data: ed }) => sb.from("public_slot_status").select("taken,cap,waiting").eq("edition_id", ed?.id ?? "").maybeSingle()),
     sb.rpc("demo_data_exists"),
   ]);
   const tabs = SECTIONS.filter((s) => s.slug && s.roles.includes(me.role));

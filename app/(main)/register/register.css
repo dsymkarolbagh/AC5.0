@@ -1,0 +1,91 @@
+/* Ported from register.html: a screen-printed entry ticket. Everything is scoped to .reg. */
+.reg { --ok: #1E6B4E; color: var(--navy); }
+.reg h1, .reg h2, .reg h3, .reg legend { font-family: var(--font-display), Impact, sans-serif; font-weight: 900; line-height: 1.02; text-wrap: balance; margin: 0; }
+
+.reg .hero { padding: clamp(28px, 5vw, 56px) max(16px, 4vw) 20px; max-width: 880px; margin: 0 auto; }
+.reg .hero h1 { font-size: clamp(48px, 9vw, 96px); text-transform: uppercase; text-shadow: 3px -2px 0 var(--red); }
+.reg .hero p { font-size: 18px; max-width: 60ch; margin: 12px 0 0; }
+.reg .slots { margin-top: 26px; background: var(--navy); color: var(--paper); padding: 18px 18px 16px; }
+.reg .slots .row { display: grid; grid-template-columns: repeat(var(--cap, 16), minmax(0, 1fr)); gap: 5px; }
+.reg .slot { aspect-ratio: 3/4; border: 2px solid var(--line-dk); position: relative; }
+.reg .slot.on { background: var(--red); border-color: var(--red); box-shadow: 2px -1px 0 var(--gold); }
+.reg .slot.on::after { content: ""; position: absolute; left: 50%; top: 50%; width: 40%; aspect-ratio: 1; margin: -20% 0 0 -20%; border-radius: 50%; background: var(--paper); }
+.reg .slots .lab { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px; margin-top: 12px; align-items: baseline; }
+.reg .slots b { font: 900 34px/1 var(--font-display), sans-serif; color: var(--gold); }
+.reg .slots small { color: var(--muted-dk); font-size: 13px; }
+@media (max-width: 600px) { .reg .slots .row { grid-template-columns: repeat(8, minmax(0, 1fr)); } }
+.reg .closed { margin-top: 16px; background: var(--red); color: var(--paper); padding: 14px 16px; font-weight: 600; }
+
+.reg .body { max-width: 880px; margin: 0 auto; padding: 0 max(16px, 4vw) 64px; }
+.reg form { display: grid; gap: 22px; }
+.reg fieldset { margin: 0; padding: 22px clamp(16px, 3vw, 28px); background: var(--paper-2); border: 2px solid var(--navy); box-shadow: 4px 4px 0 var(--navy); min-width: 0; }
+.reg legend { float: left; width: 100%; padding: 0; margin: 0 0 14px; font-size: 30px; }
+.reg legend + * { clear: both; }
+.reg .f { display: grid; gap: 6px; margin-bottom: 16px; align-content: start; }
+.reg .f:last-child { margin-bottom: 0; }
+.reg label, .reg .lab2 { font-weight: 600; font-size: 15px; }
+.reg .hintx { font-size: 13px; color: var(--muted); }
+.reg input[type=text], .reg input[type=email], .reg input[type=tel] { font: 16px var(--font-body), sans-serif; padding: 12px 14px; min-height: 48px; border: 2px solid var(--navy); background: #fff; color: var(--navy); width: 100%; }
+.reg input:focus-visible, .reg button:focus-visible, .reg .drop:focus-within { outline: 3px solid var(--gold); outline-offset: 2px; }
+.reg .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 0 16px; }
+.reg .err { color: var(--red); font-size: 13px; font-weight: 600; }
+.reg .err:empty { display: none; }
+.reg .f.bad input { border-color: var(--red); }
+.reg .colors { display: flex; gap: 18px; flex-wrap: wrap; }
+.reg .colors label { display: flex; align-items: center; gap: 10px; font-weight: 500; }
+.reg input[type=color] { width: 56px; height: 44px; border: 2px solid var(--navy); padding: 2px; background: #fff; cursor: pointer; }
+.reg .drop { border: 2px dashed var(--navy); background: #fff; padding: 16px; display: flex; gap: 14px; align-items: center; flex-wrap: wrap; position: relative; min-height: 84px; }
+.reg .drop input[type=file] { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; }
+.reg .drop .t { font-weight: 600; }
+.reg .drop.has { border-style: solid; border-color: var(--ok); }
+.reg .thumb { width: 72px; height: 72px; object-fit: cover; border: 2px solid var(--navy); background: var(--paper); }
+
+.reg .stub { display: grid; grid-template-columns: minmax(0, 1fr) auto; background: var(--navy); color: var(--paper); margin-bottom: 18px; }
+.reg .stub .l { padding: 18px 20px; }
+.reg .stub .r { padding: 18px 22px; border-left: 3px dashed var(--paper); display: grid; place-items: center; text-align: center; background: var(--red); }
+.reg .stub .amt { display: block; font: 900 44px/1 var(--font-display), sans-serif; color: var(--gold); }
+.reg .stub .r .amt { color: var(--paper); }
+.reg .stub small { display: block; font-size: 13px; color: #C9D4E3; }
+.reg .stub .r small { color: var(--paper); }
+.reg .pay { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 18px; align-items: start; }
+.reg .qr { width: 168px; aspect-ratio: 1; border: 2px dashed var(--navy); display: grid; place-items: center; text-align: center; font-size: 13px; color: var(--muted); background: #fff; padding: 12px; }
+.reg .qr img { width: 100%; height: 100%; object-fit: contain; }
+.reg .steps { margin: 0; padding-left: 20px; }
+.reg .steps li { margin-bottom: 6px; }
+.reg .upi { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 8px; }
+.reg .upi code { font: 600 16px var(--font-body), sans-serif; background: #fff; border: 2px solid var(--navy); padding: 8px 10px; }
+.reg .btn2 { font: 600 14px var(--font-body), sans-serif; min-height: 44px; padding: 0 14px; border: 2px solid var(--navy); background: var(--paper); color: var(--navy); cursor: pointer; }
+@media (max-width: 560px) {
+  .reg .pay { grid-template-columns: 1fr; }
+  .reg .qr { width: 100%; max-width: 240px; }
+  .reg .stub { grid-template-columns: 1fr; }
+  .reg .stub .r { border-left: 0; border-top: 3px dashed var(--paper); }
+}
+
+.reg .rules { margin: 0 0 16px; padding-left: 20px; }
+.reg .rules li { margin-bottom: 6px; }
+.reg .check { display: flex; gap: 12px; align-items: flex-start; font-weight: 500; }
+.reg .check input { width: 22px; height: 22px; margin-top: 2px; accent-color: var(--red); flex: none; }
+.reg .submit { font: 900 26px/1 var(--font-display), sans-serif; letter-spacing: .01em; background: var(--red); color: var(--paper); border: 0; min-height: 60px; padding: 0 28px; cursor: pointer; box-shadow: 4px 4px 0 var(--navy); width: 100%; }
+.reg .submit:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--navy); }
+.reg .submit:disabled { opacity: .7; cursor: wait; }
+.reg .formerr { margin: 0 0 14px; border: 2px solid var(--red); background: #FCE3E7; color: #8E0E22; padding: 12px 14px; font-weight: 600; }
+.reg .hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+
+.reg .done { background: var(--navy); color: var(--paper); padding: clamp(22px, 4vw, 40px); box-shadow: 6px 6px 0 var(--red); outline: none; }
+.reg .done h2 { font-size: clamp(40px, 7vw, 64px); color: var(--paper); }
+.reg .done .ticket { display: flex; gap: 16px; align-items: center; margin: 18px 0; flex-wrap: wrap; }
+.reg .done .ticket img { width: 88px; height: 88px; object-fit: cover; border: 3px solid var(--paper); background: var(--paper); }
+.reg .done .no { font: 900 56px/1 var(--font-display), sans-serif; color: var(--gold); }
+.reg .done ol { padding-left: 20px; margin: 0 0 18px; }
+.reg .done ol li { margin-bottom: 8px; }
+.reg .done a.wa { display: inline-flex; align-items: center; min-height: 48px; padding: 0 20px; background: var(--gold); color: var(--navy); font-weight: 700; text-decoration: none; }
+
+.reg .crop { position: fixed; inset: 0; background: rgba(11, 25, 44, .82); display: grid; place-items: center; padding: 16px; z-index: 60; }
+.reg .crop .box { background: var(--paper); padding: 18px; width: min(420px, 100%); box-shadow: 6px 6px 0 var(--red); }
+.reg .crop h3 { margin: 0 0 10px; font-size: 28px; }
+.reg .crop canvas { width: 100%; aspect-ratio: 1; display: block; background: #fff; border: 2px solid var(--navy); touch-action: none; cursor: grab; }
+.reg .crop input[type=range] { width: 100%; margin: 14px 0; accent-color: var(--red); }
+.reg .crop .acts { display: flex; gap: 10px; justify-content: flex-end; }
+.reg .crop .acts button { font: 700 15px var(--font-body), sans-serif; min-height: 46px; padding: 0 18px; border: 2px solid var(--navy); cursor: pointer; background: var(--paper); color: var(--navy); }
+.reg .crop .acts .p { background: var(--red); border-color: var(--red); color: var(--paper); }
