@@ -20,6 +20,7 @@ export async function Footer() {
         <nav aria-label="Footer" className="flex flex-wrap content-start gap-x-5 gap-y-2 text-sm">
           <Link href="/updates" className="text-paper">Updates</Link>
           <a href={s.links.gallery} target="_blank" rel="noopener" className="text-paper">Photos &amp; videos</a>
+          <Link href="/login" className="text-paper">Team Manager login</Link>
         </nav>
       </div>
       <div className="mx-auto mt-8 flex max-w-[1240px] items-center gap-2.5 text-sm">

@@ -7,21 +7,21 @@ import { Countdown } from "@/components/home/Countdown";
 import { PinnedNotice } from "@/components/home/PinnedNotice";
 import { LogoLink } from "@/components/Logo";
 import { waLink } from "@/lib/content";
-import { getCurrentEdition, getSettings, getTeams } from "@/lib/data";
+import { getCurrentEdition, getSettings, getTeams, showRegister } from "@/lib/data";
 
 export default async function Home() {
-  const [e, s, teams] = await Promise.all([getCurrentEdition(), getSettings(), getTeams()]);
+  const [e, s, teams, reg] = await Promise.all([getCurrentEdition(), getSettings(), getTeams(), showRegister()]);
   const first = s.contact.name.split(" ")[0];
   return (
     <>
       <StoryIntro links={s.links} skipTo="site" />
-      <TopNav links={s.links} />
+      <TopNav links={s.links} register={reg} />
       <main id="main">
         {/* hero: as on story-intro.html */}
         <section id="site" className="scroll-mt-16 bg-navy px-4 py-[clamp(40px,7vw,96px)] sm:px-[5vw]">
           <div className="mx-auto max-w-[1240px]">
             <div className="mb-[18px] flex items-center gap-3.5">
-              <LogoLink href={s.links.acInstagram} src="/logos/ac-web.png" alt="Augustine Championship 5.0 on Instagram" chip="AC 5.0" height={64} />
+              <LogoLink href="/" src="/logos/ac-web.png" alt="Augustine Championship 5.0 home" chip="AC 5.0" height={64} />
               <LogoLink href={s.links.dsymInstagram} src="/logos/dsym-web.png" alt="DSYM Karol Bagh on Instagram" chip="DSYM KAROL BAGH" height={64} />
             </div>
             <h1 className="m-0 mb-3.5 font-display text-[clamp(44px,8vw,96px)] leading-[.95] font-black text-balance text-paper">
@@ -30,9 +30,9 @@ export default async function Home() {
             <p className="m-0 mb-7 max-w-[60ch] text-[clamp(17px,2vw,20px)] text-[#C9D4E3]">
               {e.tagline} Sixteen youth teams from parishes across Delhi, one day of 6-a-side football, and every rupee the tournament raises goes to charity.
             </p>
-            <div className="mb-7"><Facts edition={e} teams={teams} teamCap={s.teamCap} calendarEndISO={s.calendarEndISO} /></div>
+            <div className="mb-7"><Facts edition={e} teams={teams} teamCap={s.teamCap} calendarEndISO={s.calendarEndISO} register={reg} /></div>
             <div className="flex flex-wrap gap-3">
-              <Link href="/register" className="inline-flex min-h-12 items-center border-2 border-red bg-red px-[22px] py-3 font-bold text-paper no-underline">Register your team</Link>
+              {reg && <Link href="/register" className="inline-flex min-h-12 items-center border-2 border-red bg-red px-[22px] py-3 font-bold text-paper no-underline">Register your team</Link>}
               <a href={waLink(`Hi ${first}, I'd like to support Augustine Championship ${e.number}`, s.contact.phone)} target="_blank" rel="noopener" className="inline-flex min-h-12 items-center border-2 border-paper px-[22px] py-3 font-bold text-paper no-underline">
                 Sponsor or donate · {s.contact.display}
               </a>

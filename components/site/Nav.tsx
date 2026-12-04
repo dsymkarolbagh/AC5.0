@@ -16,12 +16,12 @@ export const TABS = [
 const isActive = (path: string, href: string) => (href === "/" ? path === "/" : path.startsWith(href));
 
 /** Desktop top navbar (AC crest + DSYM logo). Hidden on small screens, where the bottom tab bar is used. */
-export function TopNav({ links }: { links: Links }) {
+export function TopNav({ links, register = true }: { links: Links; register?: boolean }) {
   const path = usePathname();
   return (
     <header className="sticky top-0 z-40 border-b-4 border-gold bg-navy">
       <div className="mx-auto flex max-w-[1240px] items-center gap-3 px-4 py-2 sm:px-[3vw]">
-        <LogoLink href={links.acInstagram} src="/logos/ac-web.png" alt="Augustine Championship 5.0 on Instagram" chip="AC 5.0" height={44} />
+        <LogoLink href="/" src="/logos/ac-web.png" alt="Augustine Championship 5.0 home" chip="AC 5.0" height={44} />
         <LogoLink href={links.dsymInstagram} src="/logos/dsym-web.png" alt="DSYM Karol Bagh on Instagram" chip="DSYM" height={44} />
         <nav aria-label="Main" className="ml-auto hidden md:block">
           <ul className="flex gap-1">
@@ -35,7 +35,7 @@ export function TopNav({ links }: { links: Links }) {
             ))}
           </ul>
         </nav>
-        <Link href="/register" className="ml-auto inline-flex min-h-11 items-center bg-red px-4 font-bold text-paper no-underline shadow-[3px_3px_0_var(--gold)] md:ml-2">Register</Link>
+        {register && <Link href="/register" className="ml-auto inline-flex min-h-11 items-center bg-red px-4 font-bold text-paper no-underline shadow-[3px_3px_0_var(--gold)] md:ml-2">Register</Link>}
       </div>
     </header>
   );

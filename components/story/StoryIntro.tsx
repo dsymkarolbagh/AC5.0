@@ -27,7 +27,7 @@ export default function StoryIntro({ links, skipTo = "site" }: { links: Links; s
       <div id="stage">
         <canvas ref={canvas} aria-hidden="true" />
         <div className="brand" aria-label="Organisers">
-          <LogoLink href={links.acInstagram} src="/logos/ac-web.png" alt="Augustine Championship 5.0 on Instagram" chip="AC 5.0" />
+          <LogoLink href="/" src="/logos/ac-web.png" alt="Augustine Championship 5.0 home" chip="AC 5.0" />
           <LogoLink href={links.dsymInstagram} src="/logos/dsym-web.png" alt="DSYM Karol Bagh on Instagram" chip="DSYM KAROL BAGH" />
           <CacMenu links={links} className="cac" chip="TECH: CAC" />
         </div>

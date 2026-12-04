@@ -97,3 +97,14 @@ export async function getSlotStatus(): Promise<SlotStatus> {
   const { data } = await supabasePublic().from("public_slot_status").select("taken,cap,waiting").eq("edition_id", ed.id).maybeSingle();
   return data ? { ...data, open: s.registrationOpen } : fallback;
 }
+
+/** The Register button is hidden from tournament day (IST) onward; it comes back when the next edition is set as current. */
+export async function showRegister(): Promise<boolean> {
+  "use cache";
+  cacheTag(SITE_TAG);
+  cacheLife("minutes");
+  const e = await getCurrentEdition();
+  if (!e.kickoffISO) return true;
+  const day = (d: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(d);   // YYYY-MM-DD
+  return day(new Date()) < day(new Date(e.kickoffISO));
+}

@@ -5,7 +5,7 @@ import { calendarUrl, fmtIST, type Edition, type Team } from "@/lib/content";
 import { TeamCrest } from "@/components/TeamCrest";
 
 /** The fact boxes: date → Google Calendar, venue → Maps, teams → popup of the 16 places. */
-export function Facts({ edition: e, teams, teamCap, calendarEndISO }: { edition: Edition; teams: Team[]; teamCap: number; calendarEndISO: string }) {
+export function Facts({ edition: e, teams, teamCap, calendarEndISO, register = true }: { edition: Edition; teams: Team[]; teamCap: number; calendarEndISO: string; register?: boolean }) {
   const dlg = useRef<HTMLDialogElement>(null);
   const cal = calendarUrl(e, calendarEndISO);
   const date = e.kickoffISO ? fmtIST(e.kickoffISO, { day: "numeric", month: "short", year: "numeric" }) : "Date TBA";
@@ -30,12 +30,12 @@ export function Facts({ edition: e, teams, teamCap, calendarEndISO }: { edition:
           <b>{teamCap} teams</b><small>4 groups · knockouts</small><i className="go" aria-hidden="true">See teams</i>
         </button>
       </div>
-      <TeamsDialog ref={dlg} teams={teams} cap={teamCap} />
+      <TeamsDialog ref={dlg} teams={teams} cap={teamCap} register={register} />
     </>
   );
 }
 
-function TeamsDialog({ ref, teams, cap }: { ref: React.Ref<HTMLDialogElement>; teams: Team[]; cap: number }) {
+function TeamsDialog({ ref, teams, cap, register }: { ref: React.Ref<HTMLDialogElement>; teams: Team[]; cap: number; register: boolean }) {
   const n = Math.min(teams.length, cap);
   const left = cap - n;
   const sub = n === 0 ? "Registration is open. No teams yet: be the first." : n >= cap ? `All ${cap} places are taken.` : `${n} of ${cap} registered · ${left} ${left === 1 ? "place" : "places"} left`;
@@ -54,7 +54,7 @@ function TeamsDialog({ ref, teams, cap }: { ref: React.Ref<HTMLDialogElement>; t
               <li key={i} className="flex min-h-[150px] flex-col items-center justify-center gap-2 border-2 border-dashed border-line-dk bg-navy-2 p-3 text-center text-[#7F93AE]">
                 <span className="font-display text-[30px] font-black text-line-dk">{i + 1}</span>
                 <span>Open place</span>
-                {i === n && <Link href="/register" className="text-[13px] font-semibold text-gold underline">Register your team</Link>}
+                {register && i === n && <Link href="/register" className="text-[13px] font-semibold text-gold underline">Register your team</Link>}
               </li>
             );
           return (
