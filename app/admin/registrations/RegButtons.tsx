@@ -1,7 +1,7 @@
 "use client";
 import { useActionState, useState } from "react";
 import { Notice, Submit, inputCls } from "@/components/ui/Form";
-import { promote, rejectAdvance, removeTeam, verifyAdvance, type RegState } from "./actions";
+import { promote, rejectAdvance, removeTeam, resendLogin, verifyAdvance, type RegState } from "./actions";
 
 const btn = "inline-flex min-h-11 cursor-pointer items-center border-2 border-navy bg-paper px-3 text-sm font-semibold text-navy no-underline";
 
@@ -36,6 +36,19 @@ export function VerifyButton({ team, name, again }: { team: string; name: string
     <form action={action} className="grid gap-2" onSubmit={(e) => { if (!confirm(`Confirm the ₹1,000 advance for ${name} is in your account? This issues their Team Manager login.`)) e.preventDefault(); }}>
       <input type="hidden" name="team" value={team} />
       <Submit pending="Verifying…">{again ? "Verify now & issue login" : "Verify advance & issue login"}</Submit>
+      <Result state={state} />
+    </form>
+  );
+}
+
+/** Sends the login again on WhatsApp (makes a new password, since passwords are never stored). */
+export function ResendLogin({ team, name }: { team: string; name: string }) {
+  const [state, action] = useActionState(resendLogin, undefined);
+  if (state?.ok) return <Result state={state} />;
+  return (
+    <form action={action} className="grid gap-2" onSubmit={(e) => { if (!confirm(`Send ${name} its login on WhatsApp? This makes a new password; the old one stops working.`)) e.preventDefault(); }}>
+      <input type="hidden" name="team" value={team} />
+      <button type="submit" className="inline-flex min-h-11 cursor-pointer items-center bg-[#1E6B4E] px-3 text-sm font-bold text-paper">Send login on WhatsApp</button>
       <Result state={state} />
     </form>
   );

@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { requireRole } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { waLink } from "@/lib/content";
-import { PromoteButton, RejectPayment, RemoveTeam, VerifyButton } from "./RegButtons";
+import { PromoteButton, RejectPayment, RemoveTeam, ResendLogin, VerifyButton } from "./RegButtons";
 
 type Reg = {
   id: string; team_id: string | null; team_name: string; parish: string; rep_name: string; rep_whatsapp: string; rep_email: string | null;
@@ -111,6 +111,7 @@ async function RegistrationsContent() {
               <div className="grid content-start gap-2">
                 {canVerify && <VerifyButton team={r.team_id!} name={r.team_name} again={t.payment_status === "rejected"} />}
                 {t.payment_status === "advance_pending" && <RejectPayment team={r.team_id!} />}
+                {hasLogin.has(r.team_id) && <ResendLogin team={r.team_id!} name={r.team_name} />}
                 {isSuper && <RemoveTeam team={r.team_id!} name={r.team_name} />}
               </div>
             </li>

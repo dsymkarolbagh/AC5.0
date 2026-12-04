@@ -72,13 +72,11 @@ export async function verifyAdvance(_: RegState, fd: FormData): Promise<RegState
   const password = strongPassword();
   const { data: u, error: ue } = await admin.auth.admin.createUser({ email: `${login}@${MANAGER_DOMAIN}`, password, email_confirm: true });
   if (ue || !u.user) return { error: `Advance verified, but the login could not be created: ${ue?.message ?? "unknown error"}` };
-  const { error: pre } = await admin.from("profiles").insert({ id: u.user.id, role: "team_manager", team_id: teamId, display_name: t.name, must_change_password: true });
+  const { error: pre } = await admin.from("profiles").insert({ id: u.user.id, role: "team_manager", team_id: teamId, display_name: t.name, must_change_password: false });
   if (pre) { await admin.auth.admin.deleteUser(u.user.id); return { error: `Advance verified, but the login could not be saved: ${pre.message}` }; }
   await audit(me.id, "issue_manager_login", "teams", teamId, { login });
 
-  const url = await siteUrl();
-  const first = t.rep.rep_name.split(" ")[0];
-  const msg = `Hi ${first}, your ₹1,000 advance for ${t.name} is verified. Your place in Augustine Championship is confirmed!\n\nTeam Manager login: ${url}/login\nUsername: ${login}\nPassword: ${password}\n\nYou'll pick your own password when you first sign in. Then add your players and documents.`;
+  const msg = await loginMessage(t.rep.rep_name, t.name, login, password, true);
   return {
     ok: `${t.name}: advance verified and login issued. Send it now; the password is shown only once.`,
     login: {
@@ -168,4 +166,39 @@ async function folderForPromoted(teamId: string) {
       await admin.from("documents").insert({ edition_id: r.edition_id, team_id: teamId, kind: "logo", drive_file_id: l.fileId, drive_url: l.url, status: "verified" });
     }
   }
+}
+
+async function loginMessage(repName: string, team: string, login: string, password: string, first: boolean) {
+  const url = await siteUrl();
+  const hi = `Hi ${repName.split(" ")[0]}, `;
+  const intro = first
+    ? `${hi}your ₹1,000 advance for ${team} is verified. Your place in Augustine Championship is confirmed!`
+    : `${hi}here is your Team Manager login for ${team}.`;
+  return `${intro}\n\nTeam Manager login: ${url}/login\nUsername: ${login}\nPassword: ${password}\n\nSign in to add your players, upload documents and pick your lineups.`;
+}
+
+/**
+ * Form/Super Admin: send a team its login on WhatsApp again. Passwords are never stored, so this makes
+ * a new one (the old one stops working) and returns a prefilled WhatsApp message to the representative.
+ */
+export async function resendLogin(_: RegState, fd: FormData): Promise<RegState> {
+  const me = await requireRole("super_admin", "form_admin");
+  const teamId = String(fd.get("team") ?? "");
+  const t = await teamWithRep(teamId);
+  if (!t || !t.rep) return { error: "Team not found." };
+  const admin = supabaseAdmin();
+  const { data: mgr } = await admin.from("profiles").select("id").eq("team_id", teamId).eq("role", "team_manager").maybeSingle();
+  if (!mgr) return { error: "This team has no login yet. Verify the advance first." };
+  const { data: u } = await admin.auth.admin.getUserById(mgr.id);
+  const login = (u.user?.email ?? "").split("@")[0] || `team-${t.slug}`;
+  const password = strongPassword();
+  const { error } = await admin.auth.admin.updateUserById(mgr.id, { password });
+  if (error) return { error: error.message };
+  await admin.from("profiles").update({ must_change_password: false }).eq("id", mgr.id);
+  await audit(me.id, "resend_manager_login", "teams", teamId, { login });
+  const msg = await loginMessage(t.rep.rep_name, t.name, login, password, false);
+  return {
+    ok: `New password made for ${t.name}. Send it now; the old password no longer works.`,
+    login: { login, password, whatsapp: waLink(msg, t.rep.rep_whatsapp), email: t.rep.rep_email ? `mailto:${t.rep.rep_email}?subject=${encodeURIComponent(`Your AC Team Manager login · ${t.name}`)}&body=${encodeURIComponent(msg)}` : null },
+  };
 }

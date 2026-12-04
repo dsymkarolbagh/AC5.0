@@ -29,7 +29,7 @@ export async function resetPassword(_: ActionState, fd: FormData): Promise<Actio
   const admin = supabaseAdmin();
   const { error } = await admin.auth.admin.updateUserById(id, { password });
   if (error) return { error: error.message };
-  if (id !== me.id) await admin.from("profiles").update({ must_change_password: true }).eq("id", id);
+  if (id !== me.id) await admin.from("profiles").update({ must_change_password: true }).eq("id", id).neq("role", "team_manager");   // managers keep the password they are sent
   await audit(me.id, "reset_password", "auth.users", id, { login });
   return { ok: `New password for ${login}. It is shown only once.`, secret: { login, password } };
 }

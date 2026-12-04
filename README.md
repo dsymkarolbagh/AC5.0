@@ -42,7 +42,7 @@ Open http://localhost:3000.
 
 - `/register` takes the team, contact, logo (cropped to a square) and the ₹1,000 advance screenshot + UPI reference. Places go first come, first served by server time, inside one database transaction, so a 17th team can never get in: once all places are taken the page becomes **Join the waitlist**.
 - Set the real **UPI ID** and **QR image URL** in Admin → Settings before launch.
-- **Admin → Registrations** (Form/Super Admin): check each UPI reference against the bank app, then **Verify advance & issue login**. That creates the Team Manager login (`team-<slug>`), shown once with *Send via WhatsApp* and *Send via email* buttons; the manager picks a new password at first sign-in. Logins are never issued before the advance is verified.
+- **Admin → Registrations** (Form/Super Admin): check each UPI reference against the bank app, then **Verify advance & issue login**. That creates the Team Manager login (`team-<slug>`), shown once with *Send via WhatsApp* (to the representative's WhatsApp number from the registration form) and *Send via email*. Managers keep that password; they don't have to change it. To send it again later, press *Send login on WhatsApp* on the team's row: it makes a new password (the old one stops working), because passwords are never stored. Logins are never issued before the advance is verified.
 - The Super Admin can **withdraw/reject** a team (reason required; frees the place and deletes its login) and **promote** the next team from the waitlist, with a WhatsApp invite to pay.
 - Spam protection: a hidden honeypot field and at most 5 registrations per connection per hour.
 
