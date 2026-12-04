@@ -84,7 +84,7 @@ Without these variables everything still works: logos and payment screenshots st
 
 - **Notifications** (`/admin/notifications`, Super/Form Admin): post a public announcement (Updates page; tick *Pin* to show it under the home hero, optional expiry) or message all managers, one group or one team, with templates (refreshments ready, payment due, missing/rejected document, submit lineup, schedule change). Team messages come with prefilled WhatsApp links to each representative. Each sent message shows which teams have read it.
 - **Automatic notices** (sent once each, by `send_auto_notices()`):
-  - *Balance due*: 19:00 IST the evening before match day and 08:00 on match day, to teams that still owe the ₹2,500.
+  - *Balance pending*: 19:00 IST the evening before match day and 08:00 on match day, to teams that still owe the ₹2,500. The balance is collected by volunteers who call each team (record it in the desk as soon as it arrives, any day).
   - *Submit lineup*: from 60 minutes before each kick-off until lineups lock, to teams with no lineup saved.
   - *Schedule change*: on every reorder (to the two teams) and delay (public).
   - *Document rejected*: as soon as the Form Admin rejects one.

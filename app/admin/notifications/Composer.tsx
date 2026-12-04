@@ -7,7 +7,7 @@ type Opt = { id: string; name: string };
 const TEMPLATES: Record<string, { label: string; title: string; body: string }> = {
   "": { label: "No template", title: "", body: "" },
   refreshments: { label: "Refreshments ready", title: "Refreshments ready", body: "Collect your team's refreshments at the desk before 11:00." },
-  payment_due: { label: "Payment due", title: "Balance due at the desk", body: "Bring the ₹2,500 balance to the desk before your first match." },
+  payment_due: { label: "Payment due", title: "₹2,500 balance pending", body: "Your ₹2,500 balance is still pending. Our volunteers will contact you to arrange it (cash or UPI)." },
   document: { label: "Missing / rejected document", title: "Documents still needed", body: "Some of your documents are missing or were rejected. Open your team page and upload them." },
   lineup: { label: "Submit lineup", title: "Submit your lineup", body: "Pick your 6 starters and goalkeeper for your next match. Lineups lock 15 minutes before kick-off." },
   schedule: { label: "Schedule change", title: "Schedule change", body: "Your match time has changed. Check Fixtures for the new time." },

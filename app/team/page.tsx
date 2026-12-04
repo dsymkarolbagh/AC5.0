@@ -108,7 +108,7 @@ async function TeamHome() {
     ["Advance paid", advanceOk, advanceOk ? "₹1,000 verified" : team.payment_status === "rejected" ? "Payment not received: see below" : "Waiting for the organisers"],
     ["Parish declaration", declaration?.status === "verified" && !squadChanged, declaration ? (squadChanged ? "Squad changed: sign again" : declaration.status === "verified" ? "Verified" : declaration.status === "rejected" ? "Rejected: sign again" : "Being checked") : "Not signed yet"],
     ["Player proofs", proofsOk, `${verifiedPlayers} of ${squad.length} players verified${squad.length < 6 ? " · add at least 6" : ""}`],
-    ["Balance paid", team.payment_status === "fully_paid", team.payment_status === "fully_paid" ? "Fully paid" : "₹2,500 at the desk on match day"],
+    ["Balance paid", team.payment_status === "fully_paid", team.payment_status === "fully_paid" ? "Fully paid" : "₹2,500 · our volunteers will contact you"],
     ["Lineup for next match", !!next && lineup.starters.length === 6, next ? (lineup.starters.length === 6 ? "Saved" : "Not picked yet") : "Fixtures not out yet"],
   ];
   const first = s.contact.name.split(" ")[0];
@@ -212,9 +212,9 @@ async function TeamHome() {
               <dt>Advance · ₹1,000</dt>
               <dd className="m-0 text-right"><Badge status={advanceOk ? "verified" : advance?.status === "rejected" ? "rejected" : "pending"} reason={advance?.reject_reason} /></dd>
               <dt>Balance · ₹2,500</dt>
-              <dd className="m-0 text-right">{team.payment_status === "fully_paid" ? <Badge status="verified" /> : <span className="text-xs font-semibold">Due at the desk</span>}</dd>
+              <dd className="m-0 text-right">{team.payment_status === "fully_paid" ? <Badge status="verified" /> : <span className="text-xs font-semibold">Pending</span>}</dd>
             </dl>
-            <p className="m-0 mt-3 text-xs text-muted">Pay the balance in cash or UPI at the desk on match-day morning, before your first match.</p>
+            <p className="m-0 mt-3 text-xs text-muted">Our volunteers will call you to arrange the ₹2,500 balance (cash or UPI). Questions? WhatsApp the organisers below.</p>
           </Card>
 
           {/* inbox */}

@@ -183,7 +183,7 @@ export default function RegisterForm(p: Props) {
     <div className="reg">
       <section className="hero">
         <h1>{full ? "Join the waitlist" : "Register your team"}</h1>
-        <p>{slots.cap === 16 ? "Sixteen" : slots.cap} places, first come, first served. Pay the ₹1,000 advance to hold your place; the ₹2,500 balance is paid at the desk on match day.</p>
+        <p>{slots.cap === 16 ? "Sixteen" : slots.cap} places, first come, first served. Pay the ₹1,000 advance to hold your place. For the ₹2,500 balance, our volunteers will call you.</p>
         <div className="slots" aria-live="polite">
           <div className="row" aria-hidden="true" style={{ "--cap": slots.cap } as React.CSSProperties}>
             {Array.from({ length: slots.cap }, (_, i) => <span key={i} className={`slot${i < slots.taken ? " on" : ""}`} />)}
@@ -213,7 +213,7 @@ export default function RegisterForm(p: Props) {
                 <li>The organisers check your ₹1,000 payment (usually within a day).</li>
                 <li>Your Team Manager username and password arrive on WhatsApp.</li>
                 <li>Log in, add your 8 players and upload the documents.</li>
-                <li>Bring the ₹2,500 balance to the desk on {p.matchDayLong} before your first match.</li>
+                <li>Our volunteers will call you to arrange the ₹2,500 balance.</li>
               </ol>
             ) : (
               <ol>
@@ -268,7 +268,7 @@ export default function RegisterForm(p: Props) {
               <fieldset>
                 <legend>Advance payment</legend>
                 <div className="stub">
-                  <div className="l"><small>Entry fee per team</small><span className="amt">₹3,500</span><small>₹1,000 now to register · ₹2,500 at the desk on {p.matchDay}</small></div>
+                  <div className="l"><small>Entry fee per team</small><span className="amt">₹3,500</span><small>₹1,000 now to register · ₹2,500 balance: our volunteers will contact you</small></div>
                   <div className="r"><div><small>Pay now</small><span className="amt">₹1,000</span></div></div>
                 </div>
                 <div className="pay">
