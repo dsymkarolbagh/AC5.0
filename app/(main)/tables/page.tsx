@@ -102,7 +102,7 @@ async function Tables() {
         <H id="brH">Knockouts</H>
         <p className="m-0 mb-4 text-sm text-muted">20 minutes (2 × 10). A draw goes straight to penalties. No third-place match.</p>
         <div className="grid items-center gap-4 overflow-x-auto md:grid-cols-[1fr_1fr_1fr]">
-          <div className="grid gap-3">{["QF1", "QF3", "QF2", "QF4"].map((c) => <BracketMatch key={c} m={ko.get(c)} teams={teams} />)}</div>
+          <div className="grid gap-3">{["QF1", "QF2", "QF3", "QF4"].map((c) => <BracketMatch key={c} m={ko.get(c)} teams={teams} />)}</div>
           <div className="grid gap-16">{["SF1", "SF2"].map((c) => <BracketMatch key={c} m={ko.get(c)} teams={teams} />)}</div>
           <div><BracketMatch m={ko.get("F")} teams={teams} /></div>
         </div>

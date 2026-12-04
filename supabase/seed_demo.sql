@@ -53,7 +53,7 @@ begin
   insert into matches (edition_id, stage, code, slot_no, home_source, away_source, scheduled_at, kickoff_at, is_demo)
   select ed, s::match_stage, c, n, hsrc, asrc, at, at, true from (values
     ('qf','QF1',25,'A1','B2'),('qf','QF2',26,'B1','A2'),('qf','QF3',27,'C1','D2'),('qf','QF4',28,'D1','C2'),
-    ('sf','SF1',29,'W-QF1','W-QF3'),('sf','SF2',30,'W-QF2','W-QF4'),('final','F',31,'W-SF1','W-SF2')
+    ('sf','SF1',29,'W-QF1','W-QF2'),('sf','SF2',30,'W-QF3','W-QF4'),('final','F',31,'W-SF1','W-SF2')
   ) v(s, c, n, hsrc, asrc)
   cross join lateral (select day0 + 24 * interval '20 minutes' + interval '15 minutes' + (n - 25) * interval '30 minutes'
                       + case when n = 31 then interval '10 minutes' else interval '0' end as at) x;

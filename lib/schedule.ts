@@ -19,7 +19,7 @@ export type NewMatch = {
 
 const KO: [NewMatch["stage"], string, string, string][] = [
   ["qf", "QF1", "A1", "B2"], ["qf", "QF2", "B1", "A2"], ["qf", "QF3", "C1", "D2"], ["qf", "QF4", "D1", "C2"],
-  ["sf", "SF1", "W-QF1", "W-QF3"], ["sf", "SF2", "W-QF2", "W-QF4"], ["final", "F", "W-SF1", "W-SF2"],
+  ["sf", "SF1", "W-QF1", "W-QF2"], ["sf", "SF2", "W-QF3", "W-QF4"], ["final", "F", "W-SF1", "W-SF2"],
 ];
 // single round-robin for 4 teams in 3 rounds of 2 matches
 const ROUNDS = [[[0, 1], [2, 3]], [[0, 2], [1, 3]], [[0, 3], [1, 2]]];
