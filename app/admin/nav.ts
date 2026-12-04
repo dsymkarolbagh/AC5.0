@@ -9,7 +9,7 @@ export const SECTIONS: { slug: string; label: string; roles: Role[]; phase?: num
   { slug: "draw", label: "Groups & draw", roles: ["super_admin"], blurb: "Manual or animated random draw of verified teams into groups A–D." },
   { slug: "schedule", label: "Schedule", roles: ["super_admin", "score_admin", "form_admin"], blurb: "The 31-match schedule. Only the Super Admin can reorder; everyone else sees it read-only." },
   { slug: "match-control", label: "Match Control", roles: ["super_admin", "score_admin"], blurb: "Start, half-time, end, goals, cards, penalties, confirm result, delay later matches." },
-  { slug: "notifications", label: "Notifications", roles: ["super_admin", "form_admin"], blurb: "Public announcements and messages to team managers, with WhatsApp links." },
+  { slug: "notifications", label: "Notifications", roles: ["super_admin", "form_admin", "score_admin"], blurb: "Public announcements and messages to team managers, with WhatsApp links." },
   { slug: "settings", label: "Settings", roles: ["super_admin"], blurb: "" },
   { slug: "users", label: "Users", roles: ["super_admin"], blurb: "" },
   { slug: "audit", label: "Audit log", roles: ["super_admin"], blurb: "" },

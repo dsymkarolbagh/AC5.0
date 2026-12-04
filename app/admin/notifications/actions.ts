@@ -28,7 +28,7 @@ export async function waLinksFor(editionId: string, audience: Audience, target: 
 
 /** Super/Form Admin: post a public announcement or a message to one team, a group or all teams. */
 export async function sendNotice(_: NoticeState, fd: FormData): Promise<NoticeState> {
-  const me = await requireRole("super_admin", "form_admin");
+  const me = await requireRole("super_admin", "form_admin", "score_admin");
   const audience = String(fd.get("audience") ?? "") as Audience;
   if (!AUDIENCES.includes(audience)) return { error: "Choose who gets this message." };
   const target = String(fd.get("target") ?? "") || null;
@@ -61,7 +61,7 @@ export async function sendNotice(_: NoticeState, fd: FormData): Promise<NoticeSt
 }
 
 export async function deleteNotice(fd: FormData) {
-  await requireRole("super_admin", "form_admin");
+  await requireRole("super_admin", "form_admin", "score_admin");
   const sb = await supabaseServer();
   await sb.from("notifications").delete().eq("id", String(fd.get("id") ?? ""));
   updateTag(SITE_TAG);
@@ -69,7 +69,7 @@ export async function deleteNotice(fd: FormData) {
 }
 
 export async function togglePin(fd: FormData) {
-  await requireRole("super_admin", "form_admin");
+  await requireRole("super_admin", "form_admin", "score_admin");
   const sb = await supabaseServer();
   await sb.from("notifications").update({ pinned: fd.get("pinned") === "true" }).eq("id", String(fd.get("id") ?? "")).eq("audience", "public");
   updateTag(SITE_TAG);

@@ -8,7 +8,7 @@ const when = (iso: string) => new Intl.DateTimeFormat("en-GB", { timeZone: "Asia
 const btn = "inline-flex min-h-11 cursor-pointer items-center border-2 border-navy bg-paper px-3 text-sm font-semibold text-navy";
 
 async function NotificationsContent() {
-  await requireRole("super_admin", "form_admin");
+  await requireRole("super_admin", "form_admin", "score_admin");
   const admin = supabaseAdmin();
   const { data: ed } = await admin.from("editions").select("id").eq("is_current", true).maybeSingle();
   if (!ed) return <p>No current edition is set.</p>;
