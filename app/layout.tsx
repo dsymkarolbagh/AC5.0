@@ -12,7 +12,11 @@ export const metadata: Metadata = {
   title: { default: "Augustine Championship 5.0", template: "%s · AC 5.0" },
   description:
     "Play with passion. Give with purpose. An inter-parish 6-a-side youth football tournament hosted by DSYM Karol Bagh. 24 Jan 2027 at ClayGrounds By Plaza, Naraina Vihar.",
-  openGraph: { images: ["/banners/AC-edition-5.0-banner.png"] },
+  openGraph: {
+    type: "website", siteName: "Augustine Championship 5.0", title: "Augustine Championship 5.0",
+    images: [{ url: "/og/ac-share.png?v=2", width: 1200, height: 630, alt: "Augustine Championship crest" }],
+  },
+  twitter: { card: "summary_large_image", images: ["/og/ac-share.png?v=2"] },
   appleWebApp: { capable: true, title: "AC 5.0", statusBarStyle: "black-translucent" },
   other: { credits: SETTINGS.credit },
 };
