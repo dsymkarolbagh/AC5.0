@@ -4,6 +4,7 @@ import { TopNav } from "@/components/site/Nav";
 import { Footer } from "@/components/site/Footer";
 import { Facts } from "@/components/home/Facts";
 import { Countdown } from "@/components/home/Countdown";
+import { PinnedNotice } from "@/components/home/PinnedNotice";
 import { LogoLink } from "@/components/Logo";
 import { waLink } from "@/lib/content";
 import { getCurrentEdition, getSettings, getTeams } from "@/lib/data";
@@ -38,6 +39,7 @@ export default async function Home() {
             </div>
           </div>
         </section>
+        <PinnedNotice />
 
         {/* countdown */}
         {e.kickoffISO && (

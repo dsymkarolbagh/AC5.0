@@ -19,7 +19,7 @@ Open http://localhost:3000.
    - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (publishable key, or the legacy `anon` key)
    - `SUPABASE_SECRET_KEY` (secret key, or the legacy `service_role` key). Never share it or put it in a `NEXT_PUBLIC_` variable.
 3. **Turn off public sign-up:** Authentication → Sign In / Providers → Email: untick *Allow new users to sign up*. Leave *Confirm email* as it is.
-4. **Create the schema:** SQL Editor → New query → paste `supabase/migrations/0001_init.sql` → Run. Then the same, in order, for `0002_demo.sql`, `0003_service_role_grants.sql`, `0004_registration.sql`, `0005_team_portal.sql` and `0006_match_day.sql` (0004 also creates the Storage buckets `team-logos`, public, and `team-files`, private).
+4. **Create the schema:** SQL Editor → New query → paste `supabase/migrations/0001_init.sql` → Run. Then the same, in order, for `0002_demo.sql`, `0003_service_role_grants.sql`, `0004_registration.sql`, `0005_team_portal.sql`, `0006_match_day.sql` and `0007_notifications_desk.sql` (0004 also creates the Storage buckets `team-logos`, public, and `team-files`, private).
 5. **Create the 3 admin users:** Authentication → Users → Add user → *Create new user*, once each for `super@ac.com`, `score@ac.com`, `form@ac.com`. Set a strong password and tick **Auto Confirm User**. No email is sent; these are not real inboxes.
 6. **Seed:** SQL Editor → paste `supabase/seed.sql` → Run. This adds settings, the editions 1.0 → 5.0, groups A–D and the three admin roles. It adds **no teams**.
 7. Restart `npm run dev` and sign in at `/login` as `super@ac.com`.
@@ -78,6 +78,19 @@ Each team gets a folder `<Team> – <Parish>` with `00 Logo`, `01 Payment`, `02 
 5. After editing `Code.gs` later: **Deploy → Manage deployments → Edit → New version**, so the same URL keeps working.
 
 Without these variables everything still works: logos and payment screenshots stay in Supabase Storage (screenshots are private and only reachable through short-lived admin links). Drive stays private; document links never appear on public pages.
+
+## Notifications and the match-day desk (Phase 6)
+
+- **Notifications** (`/admin/notifications`, Super/Form Admin): post a public announcement (Updates page; tick *Pin* to show it under the home hero, optional expiry) or message all managers, one group or one team, with templates (refreshments ready, payment due, missing/rejected document, submit lineup, schedule change). Team messages come with prefilled WhatsApp links to each representative. Each sent message shows which teams have read it.
+- **Automatic notices** (sent once each, by `send_auto_notices()`):
+  - *Balance due*: 19:00 IST the evening before match day and 08:00 on match day, to teams that still owe the ₹2,500.
+  - *Submit lineup*: from 60 minutes before each kick-off until lineups lock, to teams with no lineup saved.
+  - *Schedule change*: on every reorder (to the two teams) and delay (public).
+  - *Document rejected*: as soon as the Form Admin rejects one.
+  
+  0007 schedules `send_auto_notices()` every 5 minutes with **pg_cron** (free on Supabase). Check it under Database → Cron Jobs (`ac-auto-notices`). If pg_cron is unavailable, the notices still go out whenever Match Control or the desk is open.
+- **Match-day desk** (`/admin/desk`, Super/Form Admin, built for a phone): teams in order of first kick-off, with one tap for *Cash received* / *UPI received* (₹2,500 balance, marks the team fully paid) and *Refreshments collected*, each with Undo; documents complete or not; filters for what's still outstanding. Every tap is in the audit log.
+- Web Push is not included (optional in the brief); managers see messages in their portal and on WhatsApp.
 
 ## Who can do what
 

@@ -1,7 +1,9 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { requireRole } from "@/lib/auth";
+import { after } from "next/server";
 import { supabaseServer } from "@/lib/supabase/server";
+import { supabaseAdmin } from "@/lib/supabase/admin";
 import { LiveRefresh } from "@/components/LiveRefresh";
 import { Control, type Ev, type M, type Side } from "./Control";
 
@@ -10,6 +12,7 @@ const t = (iso: string) => new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Ko
 async function MatchControlContent({ searchParams }: PageProps<"/admin/match-control">) {
   await requireRole("super_admin", "score_admin");
   const { m: wanted } = await searchParams;
+  after(async () => { await supabaseAdmin().rpc("send_auto_notices"); });   // backup for pg_cron: lineup and payment reminders
   const sb = await supabaseServer();
   const { data: ed } = await sb.from("editions").select("id").eq("is_current", true).maybeSingle();
   if (!ed) return <p>No current edition is set.</p>;
