@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { LogoChanger } from "./LogoChanger";
-import { DeclarationForm } from "./Declaration";
+import { DeclarationForm, RemoveDeclaration } from "./Declaration";
 import { Suspense } from "react";
 import { requireRole } from "@/lib/auth";
 import { supabaseServer } from "@/lib/supabase/server";
@@ -187,6 +187,7 @@ async function TeamHome() {
             <div className="mb-3 flex flex-wrap items-center gap-3">
               <Badge status={declaration?.status} reason={declaration?.reject_reason} />
               {view(declaration) && <a href={view(declaration)!} target="_blank" rel="noopener" className="text-sm">View signed page ↗</a>}
+              {declaration && !locked && <RemoveDeclaration />}
             </div>
             {decl && <p className="m-0 mb-3 text-sm">Signed by <b>{decl.priest_name}</b> ({decl.priest_phone}) on {new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }).format(new Date(decl.signed_at))}.</p>}
             {squadChanged && <p role="alert" className="m-0 mb-3 border-2 border-red bg-[#FCE3E7] p-3 text-sm font-semibold text-[#8E0E22]">Your squad changed after the priest signed. Ask the priest to sign again for the new squad.</p>}

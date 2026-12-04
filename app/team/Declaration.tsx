@@ -2,7 +2,7 @@
 import { startTransition, useActionState, useEffect, useRef, useState } from "react";
 import { Notice, Submit, inputCls } from "@/components/ui/Form";
 import { countryCode, toE164 } from "@/lib/phone";
-import { signDeclaration } from "./actions";
+import { removeDeclaration, signDeclaration } from "./actions";
 
 export type DeclPlayer = { id: string; full_name: string; jersey_no: number; position: string; is_guest: boolean };
 const POS: Record<string, string> = { GK: "Goalkeeper", DEF: "Defender", MID: "Midfielder", FWD: "Forward" };
@@ -135,3 +135,14 @@ export function DeclarationForm({ team, parish, players, again }: { team: string
   );
 }
 
+
+/** Removes the declaration so the priest can sign again from scratch. */
+export function RemoveDeclaration() {
+  const [state, action, pending] = useActionState(removeDeclaration, undefined);
+  return (
+    <form action={action} onSubmit={(e) => { if (!confirm("Remove the parish declaration? The priest will need to sign again.")) e.preventDefault(); }} className="grid gap-1">
+      <button type="submit" disabled={pending} className="inline-flex min-h-11 w-fit cursor-pointer items-center border-2 border-red bg-paper px-3 text-sm font-semibold text-red disabled:opacity-60">{pending ? "Removing…" : "Remove declaration"}</button>
+      {state?.error && <span role="alert" className="text-xs font-semibold text-red">{state.error}</span>}
+    </form>
+  );
+}

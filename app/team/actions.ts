@@ -211,3 +211,24 @@ export async function changeLogo(fd: FormData): Promise<TeamState> {
   refresh();
   return { ok: "Logo updated." };
 }
+
+/**
+ * Team Manager: remove the parish declaration (every signed or uploaded copy), e.g. to start again for a new squad.
+ * Not allowed after the roster lock, so a checked squad can't lose its declaration on match day.
+ */
+export async function removeDeclaration(): Promise<TeamState> {
+  const me = await requireRole("team_manager");
+  const sb = await supabaseServer();
+  const { data: locked } = await sb.rpc("roster_locked");
+  if (locked === true) return { error: "The roster is locked, so the declaration can't be removed now. Ask the organisers." };
+  const admin = supabaseAdmin();
+  const { data: docs } = await admin.from("documents").select("id,file_path").eq("team_id", me.teamId!).eq("kind", "declaration");
+  if (!docs?.length) return { error: "There is no declaration to remove." };
+  const { error } = await admin.from("documents").delete().in("id", docs.map((d) => d.id));   // signed details go with it (cascade)
+  if (error) { console.error(error); return { error: "Could not remove the declaration. Please try again." }; }
+  const paths = docs.map((d) => d.file_path).filter(Boolean) as string[];
+  if (paths.length) await admin.storage.from("team-files").remove(paths);
+  await admin.from("audit_log").insert({ actor: me.id, action: "remove_declaration", entity: "teams", entity_id: me.teamId, after: { removed: docs.length } });
+  refresh();
+  return { ok: "Declaration removed. Get it signed again when your squad is ready." };
+}
