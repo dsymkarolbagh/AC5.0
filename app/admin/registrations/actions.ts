@@ -5,7 +5,7 @@ import { updateTag } from "next/cache";
 import { requireRole, strongPassword, MANAGER_DOMAIN } from "@/lib/auth";
 import { supabaseServer } from "@/lib/supabase/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
-import { SITE_TAG } from "@/lib/data";
+import { SITE_TAG, getSettings } from "@/lib/data";
 import { waLink } from "@/lib/content";
 import { createTeamFolder, driveEnabled, driveName, renameFolder, uploadToDrive } from "@/lib/drive";
 
@@ -146,8 +146,8 @@ export async function promote(_: RegState, fd: FormData): Promise<RegState> {
   updateTag(SITE_TAG);
   if (driveEnabled() && t) after(() => folderForPromoted(t.id).catch((e) => console.error("Drive folder", e)));
   if (!t?.rep) return { ok: `Promoted to place #${res.place}.` };
-  const { data: s } = await supabaseAdmin().from("settings").select("value").eq("key", "upi_id").maybeSingle();
-  const upi = typeof s?.value === "string" ? ` to UPI ID ${s.value}` : "";
+  const { upiId } = await getSettings();
+  const upi = upiId ? ` to UPI ID ${upiId}` : "";
   const first = t.rep.rep_name.split(" ")[0];
   return {
     ok: `${t.name} now holds place #${res.place}. Invite them to pay the advance.`,

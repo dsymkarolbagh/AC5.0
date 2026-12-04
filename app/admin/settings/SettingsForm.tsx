@@ -22,7 +22,7 @@ export function SettingsForm({ initial: v }: { initial: Init }) {
         {text("team_cap", "Number of places", "16 for the full format.", "number")}
         {text("roster_lock_at", "Roster lock", "After this, team managers can't change their squads.", "datetime-local")}
         {text("upi_id", "UPI ID", "Shown on the registration page, e.g. name@okhdfcbank.")}
-        {text("upi_qr_url", "UPI QR image link", "https:// link to the QR image.", "url")}
+        {text("upi_qr_url", "UPI QR image link", "Leave empty to use the QR in public/payment/upi-qr.png, or paste an https:// link.", "url")}
       </fieldset>
       <fieldset className="grid gap-4 border-2 border-navy bg-paper-2 p-5 shadow-print">
         <legend className="bg-navy px-2 font-display text-xl font-black text-paper">Match day</legend>

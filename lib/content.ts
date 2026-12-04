@@ -50,8 +50,8 @@ export const SETTINGS = {
   /** End time used only for the "add to calendar" link. */
   calendarEndISO: "2027-01-24T18:00:00+05:30",
   twitchChannel: null as string | null,
-  upiId: null as string | null,
-  upiQrUrl: null as string | null,
+  upiId: "9625706073@pthdfc" as string | null,
+  upiQrUrl: "/payment/upi-qr.png" as string | null,
   links: {
     acInstagram: "https://www.instagram.com/dsym_karol_bagh/",
     dsymInstagram: "https://www.instagram.com/dsym_karol_bagh/",
