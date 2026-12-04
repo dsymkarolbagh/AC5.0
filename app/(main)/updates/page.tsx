@@ -1,23 +1,15 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { connection } from "next/server";
 import { PageHead, Empty } from "@/components/site/PageHead";
 import { LiveRefresh } from "@/components/LiveRefresh";
-import { hasSupabase } from "@/lib/supabase/env";
-import { supabasePublic } from "@/lib/supabase/public";
+import { publicUpdates } from "@/lib/matches";
 
 export const metadata: Metadata = { title: "Updates" };
 
 const when = (iso: string) => new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Kolkata", weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }).format(new Date(iso));
 
 async function Updates() {
-  await connection();
-  const sb = hasSupabase() ? supabasePublic() : null;
-  const { data: ed } = sb ? await sb.from("editions").select("id").eq("is_current", true).maybeSingle() : { data: null };
-  // RLS returns only public notices that have not expired
-  const { data: notes } = sb && ed
-    ? await sb.from("notifications").select("id,title,body,pinned,created_at").eq("edition_id", ed.id).eq("audience", "public").order("pinned", { ascending: false }).order("created_at", { ascending: false }).limit(50)
-    : { data: [] };
+  const notes = await publicUpdates();
   return (
     <div className="mx-auto max-w-[760px] px-4 pb-16 sm:px-[5vw]">
       {(notes ?? []).length === 0 ? <Empty title="No updates yet">Announcements from DSYM Karol Bagh will be posted here.</Empty> : (

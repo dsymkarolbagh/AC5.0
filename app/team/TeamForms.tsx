@@ -86,7 +86,7 @@ export function UploadDoc({ kind, player, label }: { kind: "player_proof" | "dec
     setBusy(true); setState(undefined);
     try {
       const file = await compress(f);
-      if (file.size > 5 * 1024 * 1024) { setState({ error: "Still over 5 MB. Try a photo instead of a scan, or a smaller PDF." }); return; }
+      if (file.size > 4 * 1024 * 1024) { setState({ error: "That file is over 4 MB. Take a photo instead of a scan, or use a smaller PDF." }); return; }   // Vercel refuses uploads over 4.5 MB
       const fd = new FormData();
       fd.set("kind", kind); if (player) fd.set("player", player); fd.set("file", file);
       setState(await uploadDocument(undefined, fd));

@@ -50,7 +50,7 @@ export async function submitRegistration(fd: FormData): Promise<RegisterResult> 
   const hasShot = shot instanceof File && shot.size > 0;
   const utr = utrRaw ? utrRaw.replace(/\s/g, "") : "";
   if (utr && !/^[A-Za-z0-9]{10,22}$/.test(utr)) return { ok: false, error: "Enter the transaction ID from the payment screen (10–22 letters or digits).", field: "utr" };
-  if (hasShot && (shot.size > 5 * MB || !/^image\/(jpeg|png|webp)$/.test(shot.type))) return { ok: false, error: "The screenshot must be an image under 5 MB.", field: "shot" };
+  if (hasShot && (shot.size > 2 * MB || !/^image\/(jpeg|png|webp)$/.test(shot.type))) return { ok: false, error: "The screenshot must be an image under 2 MB.", field: "shot" };
   if (hasShot !== Boolean(utr)) return { ok: false, error: hasShot ? "Enter the UPI transaction ID." : "Upload the payment screenshot.", field: hasShot ? "utr" : "shot" };
 
   const h = await headers();

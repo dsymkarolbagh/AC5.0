@@ -59,7 +59,7 @@ async function editionOf(teamId: string) {
   return data!.edition_id as string;
 }
 
-/** Team Manager: upload a player's Christian proof or the parish declaration letter (image or PDF, ≤ 5 MB). */
+/** Team Manager: upload a player's Christian proof or the parish declaration letter (image or PDF, ≤ 4 MB: Vercel refuses request bodies over 4.5 MB). */
 export async function uploadDocument(_: TeamState, fd: FormData): Promise<TeamState> {
   const me = await requireRole("team_manager");
   const kind = String(fd.get("kind") ?? "");
@@ -68,7 +68,7 @@ export async function uploadDocument(_: TeamState, fd: FormData): Promise<TeamSt
   if (kind !== "player_proof" && kind !== "declaration") return { error: "Unknown document." };
   if (kind === "player_proof" && !playerId) return { error: "Pick the player." };
   if (!(file instanceof File) || file.size === 0) return { error: "Choose a file." };
-  if (file.size > 5 * MB) return { error: "The file must be under 5 MB." };
+  if (file.size > 4 * MB) return { error: "The file must be under 4 MB." };
   if (!/^(image\/(jpeg|png|webp)|application\/pdf)$/.test(file.type)) return { error: "Upload a photo (JPG, PNG) or a PDF." };
 
   const admin = supabaseAdmin();

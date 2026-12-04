@@ -134,7 +134,7 @@ export default function RegisterForm(p: Props) {
     if (!f.type.startsWith("image/")) return setErr("shot", "Please upload an image of the payment screen.");
     const b = await compress(f).catch(() => null);
     if (!b) return setErr("shot", "Could not read that image.");
-    if (b.size > 5 * MB) return setErr("shot", "Still over 5 MB after compressing. Try a cropped screenshot.");
+    if (b.size > 2 * MB) return setErr("shot", "Still over 2 MB after compressing. Try a cropped screenshot.");   // logo + screenshot must stay under Vercel's 4.5 MB
     if (shot) URL.revokeObjectURL(shot.url);
     setShot({ blob: b, url: URL.createObjectURL(b) }); setErr("shot", "");
   }
@@ -292,7 +292,7 @@ export default function RegisterForm(p: Props) {
                       <input id="shot" type="file" accept="image/*" onChange={onShot} aria-describedby="shot-h shot-e" />
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       {shot && <img className="thumb" src={shot.url} alt="" />}
-                      <span><span className="t">{shot ? "Screenshot ready · tap to change" : "Upload screenshot"}</span><br /><span className="hintx" id="shot-h">Image, up to 5 MB.</span></span>
+                      <span><span className="t">{shot ? "Screenshot ready · tap to change" : "Upload screenshot"}</span><br /><span className="hintx" id="shot-h">Image of the payment success screen.</span></span>
                     </div>
                     <span className="err" id="shot-e">{errs.shot}</span></div>
                   <div className={`f${errs.utr ? " bad" : ""}`}><label htmlFor="utr">UPI transaction ID</label><input id="utr" name="utr" type="text" inputMode="numeric" maxLength={22} placeholder="12-digit UTR / reference" required onBlur={blur("utr")} aria-describedby="utr-h utr-e" /><span className="hintx" id="utr-h">Shown on the payment success screen.</span><span className="err" id="utr-e">{errs.utr}</span></div>

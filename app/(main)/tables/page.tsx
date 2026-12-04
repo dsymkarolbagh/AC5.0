@@ -3,11 +3,11 @@ import { Suspense } from "react";
 import { PageHead, Empty } from "@/components/site/PageHead";
 import { LiveRefresh } from "@/components/LiveRefresh";
 import { TeamCrest } from "@/components/TeamCrest";
-import { matchDay, type PubMatch, type PubTeam } from "@/lib/matches";
+import { matchDay, tablesData, type PubMatch, type PubTeam, type Standing } from "@/lib/matches";
 
 export const metadata: Metadata = { title: "Tables, bracket & leaderboards" };
 
-type Row = { group_id: string; team_id: string; p: number; w: number; d: number; l: number; gf: number; ga: number; gd: number; pts: number; last3: string; pos: number };
+type Row = Standing;
 const H = ({ id, children }: { id: string; children: React.ReactNode }) => <h2 id={id} className="m-0 mb-4 font-display text-[clamp(30px,4vw,44px)] leading-none font-black uppercase">{children}</h2>;
 const Crest = ({ t, size = 24 }: { t?: PubTeam; size?: number }) => t ? <TeamCrest team={{ name: t.name, logo: t.logo_url ?? undefined, colours: [t.colour_primary, "#F2E8D2"] }} size={size} /> : <span className="flex-none border-2 border-dashed border-muted" style={{ width: size, height: size }} />;
 
@@ -39,16 +39,9 @@ async function Tables() {
   const d = await matchDay();
   const drawn = d ? [...d.teams.values()].some((t) => t.group_id) : false;
   if (!d || !drawn) return <Empty title="Tables fill on match day">Group tables, the knockout bracket and the leaderboards appear once the draw is made and results come in.</Empty>;
-  const { sb, editionId, teams, groups, matches } = d;
-  const [{ data: standings }, { data: goals }, { data: assists }, { data: sheets }] = await Promise.all([
-    sb.from("standings").select("group_id,team_id,p,w,d,l,gf,ga,gd,pts,last3,pos").eq("edition_id", editionId).order("pos"),
-    sb.from("leaderboard_goals").select("player_id,goals").eq("edition_id", editionId).order("goals", { ascending: false }).limit(10),
-    sb.from("leaderboard_assists").select("player_id,assists").eq("edition_id", editionId).order("assists", { ascending: false }).limit(10),
-    sb.from("leaderboard_clean_sheets").select("player_id,clean_sheets").eq("edition_id", editionId).order("clean_sheets", { ascending: false }).limit(10),
-  ]);
-  const pids = [...new Set([...(goals ?? []), ...(assists ?? []), ...(sheets ?? [])].map((x) => x.player_id))];
-  const { data: players } = pids.length ? await sb.from("players").select("id,full_name,team_id").in("id", pids) : { data: [] };
-  const pl = new Map((players ?? []).map((p) => [p.id, p]));
+  const { editionId, teams, groups, matches } = d;
+  const { standings, goals, assists, sheets, players } = await tablesData(editionId);
+  const pl = new Map(players.map((p) => [p.id, p]));
   const ko = new Map(matches.filter((m) => m.stage !== "group").map((m) => [m.code, m]));
 
   const board = (title: string, id: string, rows: { player_id: string; n: number }[], unit: string) => (
@@ -78,7 +71,7 @@ async function Tables() {
         <p className="m-0 mb-4 text-sm text-muted">Win 3 · draw 1 · loss 0. Level teams: goal difference → goals scored → head-to-head → coin toss. Top 2 (gold) go to the quarter-finals.</p>
         <div className="grid gap-5 md:grid-cols-2">
           {groups.map((g) => {
-            const rows = ((standings ?? []) as Row[]).filter((r) => r.group_id === g.id);
+            const rows = (standings as Row[]).filter((r) => r.group_id === g.id);
             return (
               <div key={g.id} className="overflow-x-auto border-2 border-navy bg-paper-2 shadow-print">
                 <table className="w-full border-collapse text-sm">
@@ -119,9 +112,9 @@ async function Tables() {
       <section aria-labelledby="lbH">
         <H id="lbH">Leaderboards</H>
         <div className="grid gap-5 md:grid-cols-3">
-          {board("Golden Boot", "gbH", (goals ?? []).map((x) => ({ player_id: x.player_id, n: x.goals })), "goals")}
-          {board("Most assists", "maH", (assists ?? []).map((x) => ({ player_id: x.player_id, n: x.assists })), "assists")}
-          {board("Golden Glove", "ggH", (sheets ?? []).map((x) => ({ player_id: x.player_id, n: x.clean_sheets })), "clean sheets")}
+          {board("Golden Boot", "gbH", goals, "goals")}
+          {board("Most assists", "maH", assists, "assists")}
+          {board("Golden Glove", "ggH", sheets, "clean sheets")}
         </div>
         <p className="m-0 mt-3 text-xs text-muted">Shootout goals don’t count. A clean sheet goes to the starting goalkeeper when the other team doesn’t score.</p>
       </section>

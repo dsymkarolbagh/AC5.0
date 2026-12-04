@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
-import { headers } from "next/headers";
 import { PageHead } from "@/components/site/PageHead";
 import { LiveRefresh } from "@/components/LiveRefresh";
 import { TeamCrest } from "@/components/TeamCrest";
@@ -39,8 +38,7 @@ function Scorecard({ m, teams, label }: { m: PubMatch; teams: Map<string, PubTea
 }
 
 async function Live() {
-  const [d, s, e, h] = await Promise.all([matchDay(), getSettings(), getCurrentEdition(), headers()]);
-  const parent = (h.get("x-forwarded-host") ?? h.get("host") ?? "localhost").split(":")[0];
+  const [d, s, e] = await Promise.all([matchDay(), getSettings(), getCurrentEdition()]);
   const channel = s.twitchChannel ?? "cac_live";
   const matches = d?.matches ?? [];
   const now = matches.find((m) => m.status === "live" || m.status === "half_time");
@@ -56,7 +54,7 @@ async function Live() {
           <span aria-hidden="true" className={`size-2.5 rounded-full ${now ? "animate-pulse bg-paper" : "bg-muted"}`} />
           {now ? "Live from ClayGrounds" : done ? "The tournament has ended" : "Not live right now"}
         </p>
-        <TwitchPlayer channel={channel} parent={parent} live={!!now} />
+        <TwitchPlayer channel={channel} live={!!now} />
       </div>
       <div className="grid content-start gap-4">
         {now && <Scorecard m={now} teams={teams} label="Now playing" />}

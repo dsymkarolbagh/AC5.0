@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import Link from "next/link";
 import { PageHead, Empty } from "@/components/site/PageHead";
 import { LiveRefresh } from "@/components/LiveRefresh";
 import { TeamCrest } from "@/components/TeamCrest";
-import { ist, matchDay, STAGE, type PubTeam } from "@/lib/matches";
+import { fixtureDetails, ist, matchDay, STAGE, type PubTeam } from "@/lib/matches";
+import { FixtureFilter } from "./FixtureFilter";
 
 export const metadata: Metadata = { title: "Fixtures & results" };
 
@@ -19,58 +19,33 @@ function TeamCell({ t, src, right }: { t?: PubTeam; src: string | null; right?: 
   );
 }
 
-async function Fixtures({ searchParams }: PageProps<"/fixtures">) {
-  const sp = await searchParams;
+async function Fixtures() {
   const d = await matchDay();
   if (!d || d.matches.length === 0) return <Empty title="No fixtures yet">Fixtures appear here once the 16 teams are drawn into groups and the schedule is made.</Empty>;
-  const { matches, teams, groups, sb } = d;
+  const { matches, teams, groups, editionId } = d;
   const gName = new Map(groups.map((g) => [g.id, g.name]));
-  const team = typeof sp.team === "string" ? [...teams.values()].find((t) => t.slug === sp.team) : undefined;
-  const shown = matches.filter((m) =>
-    (typeof sp.group !== "string" || gName.get(m.group_id ?? "") === sp.group) &&
-    (typeof sp.stage !== "string" || m.stage === sp.stage || (sp.stage === "ko" && m.stage !== "group")) &&
-    (!team || m.home_team_id === team.id || m.away_team_id === team.id));
+  const slug = (id: string | null) => (id ? teams.get(id)?.slug ?? "" : "");
+  const { events, lineups, players } = await fixtureDetails(editionId);
+  const pn = new Map(players.map((p) => [p.id, p]));
+  const items = matches.map((m) => ({ group: gName.get(m.group_id ?? "") ?? "", stage: m.stage, teams: [slug(m.home_team_id), slug(m.away_team_id)].filter(Boolean) }));
 
-  const ids = shown.filter((m) => m.status !== "scheduled").map((m) => m.id);
-  const [{ data: events }, { data: lineups }] = await Promise.all([
-    ids.length ? sb.from("match_events").select("match_id,team_id,kind,player_id").in("match_id", ids).in("kind", ["goal", "own_goal", "red"]) : Promise.resolve({ data: [] }),
-    sb.from("lineups").select("match_id,team_id,player_id,role,is_gk").in("match_id", shown.map((m) => m.id)),   // only locked lineups are readable
-  ]);
-  const pids = [...new Set([...(events ?? []).map((e) => e.player_id), ...(lineups ?? []).map((l) => l.player_id)].filter(Boolean))] as string[];
-  const { data: players } = pids.length ? await sb.from("players").select("id,full_name,jersey_no").in("id", pids) : { data: [] };
-  const pn = new Map((players ?? []).map((p) => [p.id, p]));
-
-  const chip = (label: string, q: Record<string, string>, on: boolean) => (
-    <Link key={label} href={{ query: q }} aria-current={on ? "page" : undefined}
-      className={`inline-flex min-h-11 items-center border-2 border-navy px-3 text-sm font-semibold no-underline ${on ? "bg-navy text-paper" : "bg-paper text-navy"}`}>{label}</Link>
-  );
   return (
     <div className="mx-auto max-w-[1000px] px-4 pb-16 sm:px-[5vw]">
-      <nav aria-label="Filter fixtures" className="mb-5 flex flex-wrap gap-2">
-        {chip("All", {}, !sp.group && !sp.stage && !sp.team)}
-        {groups.map((g) => chip(`Group ${g.name}`, { group: g.name }, sp.group === g.name))}
-        {chip("Knockouts", { stage: "ko" }, sp.stage === "ko")}
-        <form className="flex gap-2">
-          <label htmlFor="team" className="sr-only">Team</label>
-          <select id="team" name="team" defaultValue={team?.slug ?? ""} className="min-h-11 border-2 border-navy bg-paper px-2 text-sm">
-            <option value="">Any team</option>
-            {[...teams.values()].sort((a, b) => a.name.localeCompare(b.name)).map((t) => <option key={t.id} value={t.slug}>{t.name}</option>)}
-          </select>
-          <button className="min-h-11 border-2 border-navy bg-paper px-3 text-sm font-semibold">Show</button>
-        </form>
-      </nav>
-      {shown.length === 0 && <p className="text-muted">No matches for this filter.</p>}
-      <ol className="m-0 grid list-none gap-2 p-0">
-        {shown.map((m) => {
+      <Suspense fallback={<div className="mb-5 min-h-11" />}>
+        <FixtureFilter groups={groups.map((g) => g.name)} items={items}
+          teams={[...teams.values()].sort((a, b) => a.name.localeCompare(b.name)).map((t) => ({ slug: t.slug, name: t.name }))} />
+      </Suspense>
+      <ol className="fx m-0 grid list-none gap-2 p-0">
+        {matches.map((m, i) => {
           const h = m.home_team_id ? teams.get(m.home_team_id) : undefined, a = m.away_team_id ? teams.get(m.away_team_id) : undefined;
           const live = LIVE.includes(m.status), played = m.status !== "scheduled";
           const delayed = m.kickoff_at !== m.scheduled_at;
-          const ev = (events ?? []).filter((e) => e.match_id === m.id);
+          const ev = events.filter((e) => e.match_id === m.id);
           const scorers = (side: string | null) => ev.filter((e) => e.team_id === side && e.kind !== "red")
             .map((e) => `${pn.get(e.player_id ?? "")?.full_name ?? "Goal"}${e.kind === "own_goal" ? " (OG)" : ""}`);
-          const lu = (lineups ?? []).filter((l) => l.match_id === m.id);
+          const lu = lineups.filter((l) => l.match_id === m.id);
           return (
-            <li key={m.id} className={`border-2 bg-paper-2 p-3 ${live ? "border-red shadow-[4px_4px_0_var(--red)]" : "border-navy"}`}>
+            <li key={m.id} data-group={items[i].group} data-stage={m.stage} data-teams={items[i].teams.join(" ")} className={`border-2 bg-paper-2 p-3 ${live ? "border-red shadow-[4px_4px_0_var(--red)]" : "border-navy"}`}>
               <div className="mb-2 flex flex-wrap items-center gap-2 text-xs">
                 <b className="bg-navy px-1.5 py-0.5 text-paper">Match {m.slot_no}</b>
                 <span className="font-semibold">{m.group_id ? `Group ${gName.get(m.group_id)}` : STAGE[m.stage]}</span>
@@ -115,11 +90,11 @@ async function Fixtures({ searchParams }: PageProps<"/fixtures">) {
   );
 }
 
-export default function Page(props: PageProps<"/fixtures">) {
+export default function Page() {
   return (
     <>
       <PageHead kicker="31 matches · one pitch" title="Fixtures & results" />
-      <Suspense fallback={<p className="mx-auto max-w-[1000px] px-4 text-muted sm:px-[5vw]">Loading fixtures…</p>}><Fixtures {...props} /></Suspense>
+      <Suspense fallback={<p className="mx-auto max-w-[1000px] px-4 text-muted sm:px-[5vw]">Loading fixtures…</p>}><Fixtures /></Suspense>
     </>
   );
 }
