@@ -27,7 +27,7 @@ export function SettingsForm({ initial: v }: { initial: Init }) {
       <fieldset className="grid gap-4 border-2 border-navy bg-paper-2 p-5 shadow-print">
         <legend className="bg-navy px-2 font-display text-xl font-black text-paper">Match day</legend>
         {text("calendar_end_at", "Finish time for “add to calendar”", undefined, "datetime-local")}
-        {text("twitch_channel", "Twitch channel name", "Only the name, e.g. dsymkarolbagh.")}
+        {text("twitch_channel", "Twitch channel name", "Only the name. Leave empty to use cac_live.")}
         {text("gallery_url", "Photos & videos link", undefined, "url")}
       </fieldset>
       <fieldset className="grid gap-4 border-2 border-navy bg-paper-2 p-5 shadow-print">

@@ -49,7 +49,7 @@ export const SETTINGS = {
   registrationOpen: true,
   /** End time used only for the "add to calendar" link. */
   calendarEndISO: "2027-01-24T18:00:00+05:30",
-  twitchChannel: null as string | null,
+  twitchChannel: "cac_live" as string | null,
   upiId: "9625706073@pthdfc" as string | null,
   upiQrUrl: "/payment/upi-qr.png" as string | null,
   links: {

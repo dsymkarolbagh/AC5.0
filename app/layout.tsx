@@ -13,6 +13,7 @@ export const metadata: Metadata = {
   description:
     "Play with passion. Give with purpose. An inter-parish 6-a-side youth football tournament hosted by DSYM Karol Bagh. 24 Jan 2027 at ClayGrounds By Plaza, Naraina Vihar.",
   openGraph: { images: ["/banners/AC-edition-5.0-banner.png"] },
+  appleWebApp: { capable: true, title: "AC 5.0", statusBarStyle: "black-translucent" },
   other: { credits: SETTINGS.credit },
 };
 

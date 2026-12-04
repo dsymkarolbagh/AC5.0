@@ -92,6 +92,40 @@ Without these variables everything still works: logos and payment screenshots st
 - **Match-day desk** (`/admin/desk`, Super/Form Admin, built for a phone): teams in order of first kick-off, with one tap for *Cash received* / *UPI received* (₹2,500 balance, marks the team fully paid) and *Refreshments collected*, each with Undo; documents complete or not; filters for what's still outstanding. Every tap is in the audit log.
 - Web Push is not included (optional in the brief); managers see messages in their portal and on WhatsApp.
 
+## Live page and the app on phones (Phase 7)
+
+- **Live** (`/live`): the Twitch player for `cac_live` (change it under Admin → Settings → Twitch channel). The player loads only when a viewer taps it, to save mobile data, with a chat toggle and an "Open in Twitch app" link. A pulsing **LIVE FROM CLAYGROUNDS** badge and the scorecard appear while a match is in play; otherwise it shows the next kick-off. Twitch only plays on domains passed as `parent`, which the page takes from the address it is served on, so it works on `localhost`, the `*.vercel.app` address and any custom domain.
+- **Install as an app**: Android Chrome shows *Install app* / *Add to Home screen*; on iPhone use Share → *Add to Home Screen*. Icons are made from the AC crest (`public/icons/`, `app/icon.png`, `app/apple-icon.png`).
+
+## Deploy on Vercel (free)
+
+1. Push the repo to GitHub (done) and sign in at vercel.com with GitHub → **Add New → Project** → import the repo. Framework: Next.js (auto). Leave build settings as they are.
+2. **Environment variables** (Production and Preview): `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`, `DEMO_MODE=false`, and if Drive is used `APPS_SCRIPT_URL`, `APPS_SCRIPT_SECRET`, `DRIVE_PARENT_FOLDER_ID`. Paste the secret key yourself; never prefix it with `NEXT_PUBLIC_`. `NEXT_PUBLIC_SITE_URL` is optional (Vercel fills in its own address); set it if you add a custom domain.
+3. **Deploy.** Note the address, e.g. `https://ac5.vercel.app`.
+4. **Supabase → Authentication → URL Configuration**: set *Site URL* to that address (add `http://localhost:3000` under Redirect URLs for local work).
+5. **Health cron**: `vercel.json` already calls `/api/health` once a day (06:00 UTC) so the free Supabase project never pauses. Check it under the Vercel project → Settings → Cron Jobs. (Vercel Hobby crons run at most once a day; the 5-minute automatic notices run inside Supabase with pg_cron instead.)
+6. Open the site on a phone, check Home, Register (QR shows), Fixtures, Tables, Live (tap the player), Updates, and sign in as each admin.
+7. Optional: run Lighthouse (Chrome DevTools → Lighthouse → Mobile) on Home, Fixtures and Live. Target ≥ 90.
+
+## Match-day checklist (24 Jan 2027)
+
+**The week before**
+- [ ] All 16 teams *fully verified*: advance, declaration letter, player proofs (Admin → Documents).
+- [ ] Draw done (Groups & draw) and the schedule generated, checked and saved (Schedule). Coin tosses recorded if a group needs one later.
+- [ ] Roster lock time set (Settings). Managers told to submit lineups.
+- [ ] No demo data left (no red DEMO banner). If there is: Admin → Wipe all demo data.
+- [ ] Phones for the Score Admin and Form Admin: signed in, charged, power bank. Twitch stream tested on `cac_live`.
+
+**The evening before**
+- [ ] Balance reminders go out at 19:00 automatically (check Admin → Notifications → *automatic*). Post a public "See you tomorrow" update, pinned.
+
+**On the day**
+- [ ] Desk (Form Admin, `/admin/desk`): tap *Cash/UPI received* and *Refreshments collected* as teams arrive. Unpaid teams show a flag in Match Control.
+- [ ] Match Control (Score Admin): Start → goals/cards → Half-time → End → **Confirm result** for every match. Confirming fills the tables and the bracket.
+- [ ] Running late? Match Control → *Delay from here* (everyone sees new times, with the old time struck through).
+- [ ] Lineup reminders go out 60 minutes before each kick-off; a team that misses the lock keeps its last lineup.
+- [ ] After the final: post the champions on Updates (pinned) and add the result to the editions archive (Supabase → Table Editor → `editions` → the 5.0 row → `results`, e.g. `{"champion":"…","runnerUp":"…","goldenBoot":"…"}`).
+
 ## Who can do what
 
 | Role | Login | Can |

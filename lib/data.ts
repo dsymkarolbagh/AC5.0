@@ -50,7 +50,7 @@ export async function getSettings(): Promise<Settings> {
     teamCap: pick("team_cap", SETTINGS.teamCap),
     registrationOpen: pick("registration_open", SETTINGS.registrationOpen),
     calendarEndISO: pick("calendar_end_at", SETTINGS.calendarEndISO),
-    twitchChannel: pick("twitch_channel", SETTINGS.twitchChannel),
+    twitchChannel: pick<string | null>("twitch_channel", null) || SETTINGS.twitchChannel,
     upiId: pick<string | null>("upi_id", null) || SETTINGS.upiId,          // empty in Supabase → the default
     upiQrUrl: pick<string | null>("upi_qr_url", null) || SETTINGS.upiQrUrl,
     links: { ...SETTINGS.links, ...pick("links", {}), gallery: pick("gallery_url", SETTINGS.links.gallery) },
