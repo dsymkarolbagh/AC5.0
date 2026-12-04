@@ -10,6 +10,7 @@ import { getSettings } from "@/lib/data";
 import { signOut } from "@/app/(auth)/actions";
 import { markRead } from "./actions";
 import { LineupPicker, PlayerActions, PlayerForm, UploadDoc, type Player } from "./TeamForms";
+import { PushToggle } from "@/components/pwa/PushToggle";
 
 export const metadata: Metadata = { title: "My team", robots: { index: false } };
 
@@ -119,6 +120,12 @@ async function TeamHome() {
           <p className="m-0 mt-1 text-muted">{team.parish} · Team Manager</p>
         </div>
         <form action={signOut}><button className="min-h-11 cursor-pointer border-2 border-navy bg-transparent px-4 font-semibold text-navy">Sign out</button></form>
+      </div>
+
+      <div className="mb-6">
+        <PushToggle title="Match alerts on this phone"
+          offText="Get a notification when you're next on the pitch, 30 minutes before kick-off, and for lineup and payment reminders."
+          onText="Alerts are on. You'll be told when you're next, 30 minutes before kick-off, and when the organisers message your team." />
       </div>
 
       {/* checklist */}

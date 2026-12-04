@@ -2,6 +2,7 @@ import Link from "next/link";
 import { waLink } from "@/lib/content";
 import { getSettings } from "@/lib/data";
 import { CacMenu } from "@/components/CacMenu";
+import { InstallButton } from "@/components/pwa/InstallApp";
 
 export async function Footer() {
   const s = await getSettings();
@@ -21,6 +22,7 @@ export async function Footer() {
           <Link href="/updates" className="text-paper">Updates</Link>
           <a href={s.links.gallery} target="_blank" rel="noopener" className="text-paper">Photos &amp; videos</a>
           <Link href="/login" className="text-paper">Team Manager login</Link>
+          <InstallButton className="cursor-pointer border-0 bg-transparent p-0 text-sm text-paper underline" />
         </nav>
       </div>
       <div className="mx-auto mt-8 flex max-w-[1240px] items-center gap-2.5 text-sm">

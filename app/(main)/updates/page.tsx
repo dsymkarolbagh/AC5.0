@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { PageHead, Empty } from "@/components/site/PageHead";
 import { LiveRefresh } from "@/components/LiveRefresh";
 import { publicUpdates } from "@/lib/matches";
+import { PushToggle } from "@/components/pwa/PushToggle";
 
 export const metadata: Metadata = { title: "Updates" };
 
@@ -12,6 +13,10 @@ async function Updates() {
   const notes = await publicUpdates();
   return (
     <div className="mx-auto max-w-[760px] px-4 pb-16 sm:px-[5vw]">
+      <div className="mb-5">
+        <PushToggle title="Updates on this phone" offText="Get a notification whenever the organisers post an update."
+          onText="You'll get a notification for every new update." />
+      </div>
       {(notes ?? []).length === 0 ? <Empty title="No updates yet">Announcements from DSYM Karol Bagh will be posted here.</Empty> : (
         <ol className="m-0 grid list-none gap-3 p-0">
           {(notes ?? []).map((n) => (

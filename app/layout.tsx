@@ -4,6 +4,7 @@ import "./globals.css";
 import { BottomTabs } from "@/components/site/Nav";
 import { DemoBanner } from "@/components/site/DemoBanner";
 import { SETTINGS } from "@/lib/content";
+import { PwaBoot, InstallBar } from "@/components/pwa/InstallApp";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000");
 
@@ -23,6 +24,7 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = { themeColor: "#0B192C", width: "device-width", initialScale: 1 };
 
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en">
@@ -38,6 +40,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Suspense><DemoBanner /></Suspense>
         {children}
         <BottomTabs />
+        <PwaBoot />
+        <InstallBar />
       </body>
     </html>
   );
